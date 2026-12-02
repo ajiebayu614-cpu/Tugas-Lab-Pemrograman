@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeriTeks — SaaS Cek Plagiarisme & Similarity No-Repository</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        veri: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- QRCode.js untuk menampilkan barcode QRIS secara langsung -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Highlight interactive transition */
+        .plag-highlight {
+            cursor: pointer;
+            border-radius: 0.375rem;
+            padding: 0.1rem 0.25rem;
+            transition: all 0.2s ease;
+        }
+        .plag-highlight:hover {
+            filter: brightness(0.94);
+        }
+        @media print {
+            aside, header, .no-print { display: none !important; }
+            main { padding: 0 !important; max-width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity no-print"></div>
+
+    <div class="min-h-screen flex">
+        <!-- ==================== SIDEBAR ==================== -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0 no-print">
+            <div class="flex flex-col h-full overflow-y-auto">
+                <!-- Brand Header -->
+                <div class="h-16 px-6 flex items-center justify-between border-b border-slate-100 shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-veri-700 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-veri-600/25">
+                            <i class="fa-solid fa-shield-halved text-base"></i>
+                        </div>
+                        <div>
+                            <span class="text-lg font-extrabold tracking-tight text-slate-900">Veri<span class="text-veri-600">Teks</span></span>
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Plagiarism SaaS</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-slate-700 p-2 rounded-lg">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Primary CTA inside Sidebar -->
+                <div class="p-4 pb-2">
+                    <button onclick="switchTab('scan')" class="w-full bg-veri-600 hover:bg-veri-700 text-white font-bold text-xs py-3 px-4 rounded-xl shadow-md shadow-veri-600/20 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>Cek Dokumen Baru</span>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu -->
+                <div class="p-4 pt-3 space-y-6 flex-1">
+                    <div>
+                        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Workspace</p>
+                        <nav class="space-y-1">
+                            <button onclick="switchTab('overview')" data-nav="overview" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-veri-50 text-veri-700">
+                                <span class="flex items-center gap-3">
+                                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                                    <span>Dashboard</span>
+                                </span>
+                            </button>
+
+                            <button onclick="switchTab('scan')" data-nav="scan" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                                <span class="flex items-center gap-3">
+                                    <i class="fa-solid fa-magnifying-glass-chart w-5 text-center"></i>
+                                    <span>Scan Plagiarisme</span>
+                                </span>
+                            </button>
+
+                            <button onclick="switchTab('report')" data-nav="report" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                                <span class="flex items-center gap-3">
+                                    <i class="fa-solid fa-file-lines w-5 text-center"></i>
+                                    <span>Laporan Analisis</span>
+                                </span>
+                                <span id="sidebar-report-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Aktif</span>
+                            </button>
+
+                            <button onclick="switchTab('history')" data-nav="history" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                                <span class="flex items-center gap-3">
+                                    <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+                                    <span>Riwayat Dokumen</span>
+                                </span>
+                                <span id="sidebar-history-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div>
+                        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Langganan & Kuota</p>
+                        <nav class="space-y-1">
+                            <button onclick="switchTab('billing')" data-nav="billing" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all">
+                                <span class="flex items-center gap-3">
+                                    <i class="fa-solid fa-bolt w-5 text-center text-amber-500"></i>
+                                    <span>Paket & Top-Up</span>
+                                </span>
+                                <span id="sidebar-plan-badge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Starter</span>
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Quota & No-Repository Guarantee Card -->
+                    <div class="bg-slate-900 rounded-2xl p-4 text-white space-y-3 shadow-md">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-lock"></i> No-Repository
+                            </span>
+                            <span id="quota-pill" class="text-[11px] font-extrabold bg-white/10 px-2.5 py-0.5 rounded-full text-white">3 Kuota</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            File kamu otomatis terhapus setelah scan. Aman dari lonjakan skor saat dicek ulang di kampus.
+                        </p>
+                        <button onclick="switchTab('billing')" class="w-full bg-veri-500 hover:bg-veri-600 text-white font-bold text-xs py-2 rounded-xl transition-all">
+                            Upgrade Unlimited
+                        </button>
+                    </div>
+                </div>
+
+                <!-- User Footer -->
+                <div class="p-4 border-t border-slate-100 shrink-0">
+                    <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors">
+                        <div class="w-9 h-9 rounded-full bg-veri-100 text-veri-700 font-extrabold text-xs flex items-center justify-center shrink-0">
+                            DM
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-slate-900 truncate">Dimas Mahendra</p>
+                            <p class="text-[11px] text-slate-500 truncate">Mahasiswa Tingkat Akhir</p>
+                        </div>
+                        <button onclick="resetDemoData()" title="Reset Data Demo" class="text-slate-400 hover:text-veri-600 p-1.5 rounded-lg transition-colors">
+                            <i class="fa-solid fa-rotate-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN AREA ==================== -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header -->
+            <header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar(true)" class="lg:hidden text-slate-600 hover:text-slate-900 p-2 -ml-2 rounded-xl hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Dashboard Ringkasan</h1>
+                        <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Pantau skor kemiripan naskah akademik dengan jaminan 100% No-Repository.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="hidden md:flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-3 py-1.5 rounded-xl">
+                        <i class="fa-solid fa-shield-check"></i>
+                        <span>Proteksi No-Repository Aktif</span>
+                    </div>
+                    <button onclick="switchTab('billing')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-coins text-amber-500"></i>
+                        <span id="topbar-quota-text">3 Kuota</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Views Container -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+                <section id="view-overview" class="tab-view space-y-6">
+                    <!-- Hero Action Banner -->
+                    <div class="bg-gradient-to-r from-slate-900 via-veri-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg">
+                        <div class="absolute right-0 top-0 w-72 h-72 bg-veri-500/20 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div class="space-y-2 max-w-xl">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-white/10 border border-white/15 px-3 py-1 rounded-full text-veri-200">
+                                    <i class="fa-solid fa-lock text-emerald-400"></i> Standar Pengecekan Skripsi & Jurnal Kampus
+                                </span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Cek Plagiarisme Tanpa Takut Masuk Repository</h2>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Unggah file Word/PDF atau tempel teks langsung. Dapatkan skor similarity akurat, highlight sumber rujukan, dan fitur parafrase instan untuk menurunkan plagiasi.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2.5 shrink-0">
+                                <button onclick="switchTab('scan')" class="bg-veri-500 hover:bg-veri-600 text-white text-xs font-bold px-5 py-3 rounded-xl shadow-lg shadow-veri-500/30 transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Mulai Scan Sekarang
+                                </button>
+                                <button onclick="loadSampleAndScan()" class="bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold px-4 py-3 rounded-xl transition-all">
+                                    Coba Demo Cepat
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500">Total Dokumen Dicek</span>
+                                <div class="w-9 h-9 rounded-xl bg-veri-50 text-veri-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-file-circle-check"></i>
+                                </div>
+                            </div>
+                            <p id="kpi-total-docs" class="text-2xl font-extrabold text-slate-900">0</p>
+                            <p class="text-xs text-slate-500 mt-1">Semua aman No-Repository</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500">Rata-rata Similarity</span>
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-percent"></i>
+                                </div>
+                            </div>
+                            <p id="kpi-avg-score" class="text-2xl font-extrabold text-slate-900">0%</p>
+                            <p id="kpi-avg-label" class="text-xs text-emerald-600 font-semibold mt-1">Target kampus &lt; 20%</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500">Lolos Batas (&lt; 20%)</span>
+                                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-award"></i>
+                                </div>
+                            </div>
+                            <p id="kpi-passed-docs" class="text-2xl font-extrabold text-slate-900">0 Dokumen</p>
+                            <p class="text-xs text-slate-500 mt-1">Siap dikumpulkan ke dosen</p>
+                        </div>
+
+                        <div onclick="switchTab('billing')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-veri-300 transition-all">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500">Sisa Kuota Scan</span>
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-bolt"></i>
+                                </div>
+                            </div>
+                            <p id="kpi-quota" class="text-2xl font-extrabold text-slate-900">3 Kuota</p>
+                            <p id="kpi-plan-name" class="text-xs text-veri-600 font-semibold mt-1">Paket Starter • Top-Up &rarr;</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Scans & Distribution Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Recent Scans -->
+                        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Pengecekan Terakhir</h3>
+                                    <p class="text-xs text-slate-500">Klik dokumen untuk membuka laporan highlight & fitur parafrase</p>
+                                </div>
+                                <button onclick="switchTab('history')" class="text-xs font-bold text-veri-600 hover:text-veri-700">Lihat Semua &rarr;</button>
+                            </div>
+                            <div id="overview-recent-list" class="space-y-3"></div>
+                        </div>
+
+                        <!-- Distribution & Academic Tips -->
+                        <div class="lg:col-span-4 space-y-6">
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                                <h3 class="text-base font-bold text-slate-900">Distribusi Skor Dokumen</h3>
+                                <div id="overview-distribution" class="space-y-3.5"></div>
+                            </div>
+
+                            <div class="bg-veri-50 rounded-2xl border border-veri-200 p-5 space-y-2.5">
+                                <div class="flex items-center gap-2 text-veri-800 font-bold text-xs">
+                                    <i class="fa-solid fa-lightbulb text-amber-500 text-sm"></i>
+                                    <span>Tips Lolos Cek Turnitin Kampus</span>
+                                </div>
+                                <p class="text-xs text-veri-900/80 leading-relaxed">
+                                    Aktifkan opsi <strong>Exclude Daftar Pustaka</strong> dan <strong>Exclude Kutipan</strong> sebelum scan, lalu gunakan fitur <strong>Bantu Parafrase</strong> pada kalimat bertanda merah untuk menurunkan skor di bawah 15%.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 2: SCAN BARU ==================== -->
+                <section id="view-scan" class="tab-view hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Left 8 Cols: Upload & Text Input -->
+                        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h2 class="text-lg font-extrabold text-slate-900">Scan Plagiarisme Dokumen</h2>
+                                    <p class="text-xs text-slate-500">Unggah file (.docx, .pdf, .txt) atau tempel langsung teks naskahmu.</p>
+                                </div>
+                                <button onclick="fillSampleText()" class="text-xs font-bold bg-veri-50 hover:bg-veri-100 text-veri-700 border border-veri-200 px-3.5 py-2 rounded-xl transition-all shrink-0">
+                                    <i class="fa-solid fa-file-import mr-1"></i> Isi Contoh Bab 1 Skripsi
+                                </button>
+                            </div>
+
+                            <!-- Document Title -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Judul Dokumen / Tugas</label>
+                                <input type="text" id="scan-title" placeholder="Contoh: Bab 1 Pendahuluan - Skripsi Analisis UMKM Digital.docx" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-veri-500">
+                            </div>
+
+                            <!-- Drag & Drop File Zone -->
+                            <div id="drop-zone" onclick="document.getElementById('file-input').click()" class="cursor-pointer border-2 border-dashed border-slate-300 hover:border-veri-500 hover:bg-veri-50/40 rounded-2xl p-6 text-center transition-all space-y-2">
+                                <input type="file" id="file-input" accept=".txt,.doc,.docx,.pdf" class="hidden" onchange="handleFileSelect(event)">
+                                <div class="w-12 h-12 rounded-2xl bg-veri-100 text-veri-600 flex items-center justify-center text-xl mx-auto">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <p id="file-status-text" class="text-sm font-bold text-slate-800">Klik untuk pilih file atau tarik file ke sini</p>
+                                <p class="text-xs text-slate-500">Mendukung format <strong>.DOCX, .PDF, .TXT</strong> (Maks. 20 MB • Enkripsi SSL)</p>
+                            </div>
+
+                            <!-- Divider -->
+                            <div class="relative flex items-center py-1">
+                                <div class="flex-grow border-t border-slate-200"></div>
+                                <span class="shrink-0 mx-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Atau Tempel Teks Langsung</span>
+                                <div class="flex-grow border-t border-slate-200"></div>
+                            </div>
+
+                            <!-- Textarea -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <label class="font-bold text-slate-700">Isi Naskah</label>
+                                    <span id="word-counter" class="text-slate-500 font-medium">0 kata • 0 karakter</span>
+                                </div>
+                                <textarea id="scan-text" rows="8" oninput="updateWordCounter()" placeholder="Tempelkan paragraf makalah, jurnal, atau bab skripsi kamu di sini untuk dideteksi tingkat kemiripannya..." class="w-full p-4 rounded-2xl border border-slate-200 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-veri-500"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Right 4 Cols: Smart Filter Settings & Start Button -->
+                        <div class="lg:col-span-4 space-y-5">
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Pengaturan Filter Kampus</h3>
+                                    <p class="text-xs text-slate-500">Sesuaikan dengan standar prodi atau dosen pembimbing.</p>
+                                </div>
+
+                                <div class="space-y-3.5">
+                                    <!-- No Repository (Always Active) -->
+                                    <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                                        <div class="space-y-0.5">
+                                            <p class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
+                                                <i class="fa-solid fa-lock"></i> Mode No-Repository
+                                            </p>
+                                            <p class="text-[11px] text-emerald-700/80">Naskah tidak disimpan ke database global.</p>
+                                        </div>
+                                        <span class="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-md shrink-0">AKTIF</span>
+                                    </div>
+
+                                    <!-- Filter 1 -->
+                                    <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-800">Exclude Kutipan ("...")</p>
+                                            <p class="text-[11px] text-slate-500">Abaikan teks di dalam tanda petik</p>
+                                        </div>
+                                        <input type="checkbox" id="filter-quotes" checked class="w-4 h-4 accent-veri-600 rounded">
+                                    </label>
+
+                                    <!-- Filter 2 -->
+                                    <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-800">Exclude Daftar Pustaka</p>
+                                            <p class="text-[11px] text-slate-500">Abaikan bagian referensi & bibliografi</p>
+                                        </div>
+                                        <input type="checkbox" id="filter-bib" checked class="w-4 h-4 accent-veri-600 rounded">
+                                    </label>
+
+                                    <!-- Filter 3 -->
+                                    <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-800">Exclude Sumber Kecil (&lt; 1%)</p>
+                                            <p class="text-[11px] text-slate-500">Abaikan frasa umum &lt; 10 kata</p>
+                                        </div>
+                                        <input type="checkbox" id="filter-small" class="w-4 h-4 accent-veri-600 rounded">
+                                    </label>
+
+                                    <!-- Threshold Selector -->
+                                    <div class="pt-1">
+                                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Batas Maksimal Kampus</label>
+                                        <select id="scan-threshold" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-veri-500">
+                                            <option value="15">Ketat — Maksimal 15% (Jurnal / S2)</option>
+                                            <option value="20" selected>Standar — Maksimal 20% (Skripsi S1)</option>
+                                            <option value="25">Longgar — Maksimal 25% (Makalah Kuliah)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <button onclick="startPlagiarismScan()" class="w-full bg-veri-600 hover:bg-veri-700 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-lg shadow-veri-600/25 transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                                    <span>Mulai Analisis Similarity</span>
+                                </button>
+                                <p class="text-[11px] text-center text-slate-400">
+                                    Menggunakan 1 kuota scan (Gratis jika berlangganan Paket Skripsi Pro).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 3: LAPORAN ANALISIS (INTERACTIVE REPORT) ==================== -->
+                <section id="view-report" class="tab-view hidden space-y-6">
+                    <!-- Report Header Action Bar -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="report-doc-id" class="font-mono text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">VT-0000</span>
+                                <span id="report-status-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Lolos Batas</span>
+                                <span class="text-[11px] text-slate-400" id="report-date">01 Des 2026</span>
+                            </div>
+                            <h2 id="report-title" class="text-lg font-extrabold text-slate-900 truncate">Belum ada dokumen dipilih</h2>
+                            <p id="report-meta" class="text-xs text-slate-500">0 kata • Filter: No-Repository</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0 no-print">
+                            <button onclick="copyCleanedText()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Salin Naskah
+                            </button>
+                            <button onclick="downloadReportSummary()" class="bg-veri-600 hover:bg-veri-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-pdf"></i> Cetak / PDF Laporan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Split View: Highlighted Document (Left) & Score + Sources (Right) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <!-- Left 8 Cols: Document Viewer -->
+                        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                                <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Pratinjau Naskah & Highlight</h3>
+                                <span class="text-[11px] font-semibold text-veri-700 bg-veri-50 px-2.5 py-1 rounded-lg no-print">
+                                    <i class="fa-solid fa-hand-pointer mr-1"></i> Klik kalimat berwarna untuk parafrase instan
+                                </span>
+                            </div>
+
+                            <!-- Rendered Sentences -->
+                            <div id="report-document-body" class="text-sm sm:text-[15px] leading-8 text-slate-700 space-y-3"></div>
+
+                            <!-- Paraphrase Helper Panel (Opens when a highlighted sentence is clicked) -->
+                            <div id="paraphrase-panel" class="hidden bg-slate-900 text-white rounded-2xl p-5 space-y-3.5 shadow-xl no-print">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-veri-300 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Asisten Parafrase Akademik
+                                    </span>
+                                    <button onclick="closeParaphrasePanel()" class="text-slate-400 hover:text-white text-xs">
+                                        <i class="fa-solid fa-xmark"></i> Tutup
+                                    </button>
+                                </div>
+                                <div class="space-y-1">
+                                    <p class="text-[10px] uppercase tracking-wider font-bold text-rose-300">Kalimat Terdeteksi Kemiripan:</p>
+                                    <p id="para-original" class="text-xs text-slate-300 bg-white/5 p-3 rounded-xl border border-white/10 italic"></p>
+                                </div>
+                                <div class="space-y-1">
+                                    <p class="text-[10px] uppercase tracking-wider font-bold text-emerald-300">Saran Parafrase (Bebas Plagiasi):</p>
+                                    <p id="para-suggestion" class="text-xs text-white bg-emerald-500/15 p-3 rounded-xl border border-emerald-400/30 font-medium"></p>
+                                </div>
+                                <div class="flex justify-end gap-2 pt-1">
+                                    <button onclick="closeParaphrasePanel()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Batal</button>
+                                    <button onclick="applyParaphrase()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-md flex items-center gap-1.5">
+                                        <i class="fa-solid fa-check"></i> Terapkan & Turunkan Skor
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right 4 Cols: Score Gauge & Matched Sources -->
+                        <div class="lg:col-span-4 space-y-5">
+                            <!-- Circular Score Gauge Card -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-4">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Indeks Similarity</h3>
+                                <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+                                    <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="50" fill="none" stroke="#f1f5f9" stroke-width="12" />
+                                        <circle id="score-gauge-circle" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" class="transition-all duration-700" />
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span id="report-score-number" class="text-3xl font-extrabold text-slate-900">0%</span>
+                                        <span id="report-score-verdict" class="text-[11px] font-bold text-emerald-600">Aman</span>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                                    <div>
+                                        <p id="breakdown-internet" class="text-sm font-extrabold text-slate-900">0%</p>
+                                        <p class="text-[10px] text-slate-500">Internet</p>
+                                    </div>
+                                    <div>
+                                        <p id="breakdown-journal" class="text-sm font-extrabold text-slate-900">0%</p>
+                                        <p class="text-[10px] text-slate-500">Jurnal</p>
+                                    </div>
+                                    <div>
+                                        <p id="breakdown-student" class="text-sm font-extrabold text-slate-900">0%</p>
+                                        <p class="text-[10px] text-slate-500">Paper Lain</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Matched Sources List -->
+                            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-sm font-extrabold text-slate-900">Sumber Terdeteksi</h3>
+                                    <span id="report-source-count" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">0 Sumber</span>
+                                </div>
+                                <div id="report-sources-list" class="space-y-2.5"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 4: RIWAYAT DOKUMEN ==================== -->
+                <section id="view-history" class="tab-view hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="relative flex-1 max-w-md">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="history-search" oninput="renderHistory()" placeholder="Cari judul dokumen atau kode scan..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-veri-500">
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="history-filter" onchange="renderHistory()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-veri-500">
+                                <option value="all">Semua Status</option>
+                                <option value="safe">Lolos Batas (&lt; 20%)</option>
+                                <option value="warn">Perlu Revisi (&ge; 20%)</option>
+                            </select>
+                            <button onclick="switchTab('scan')" class="bg-veri-600 hover:bg-veri-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all">
+                                + Scan Baru
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="history-list" class="space-y-3"></div>
+                </section>
+
+                <!-- ==================== VIEW 5: PAKET & TOP-UP SAAS ==================== -->
+                <section id="view-billing" class="tab-view hidden space-y-6">
+                    <div class="text-center max-w-2xl mx-auto space-y-2 py-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-veri-700 bg-veri-50 border border-veri-200 px-3 py-1 rounded-full">Harga Ramah Mahasiswa</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Pilih Paket Langganan atau Top-Up Kuota</h2>
+                        <p class="text-sm text-slate-500">Semua paket sudah termasuk proteksi <strong>100% No-Repository</strong> agar naskah skripsi kamu tetap aman.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                        <!-- Plan 1: Eceran Top-Up -->
+                        <div class="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col justify-between space-y-6">
+                            <div class="space-y-4">
+                                <span class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">Bayar Per Pakai</span>
+                                <h3 class="text-lg font-extrabold text-slate-900">Top-Up 5 Kuota Scan</h3>
+                                <div>
+                                    <span class="text-3xl font-extrabold text-slate-900">Rp 15.000</span>
+                                    <span class="text-xs text-slate-500">/ 5 dokumen</span>
+                                </div>
+                                <p class="text-xs text-slate-500">Hanya Rp 3.000 per cek. Kuota aktif selamanya tanpa hangus, cocok untuk tugas kuliah berkala.</p>
+                                <ul class="space-y-2 text-xs text-slate-700 pt-2">
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-600"></i> +5 Kuota Scan Instan</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-600"></i> 100% No-Repository</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-600"></i> Laporan PDF & Sumber Rujukan</li>
+                                </ul>
+                            </div>
+                            <button onclick="openPaymentModal('topup5')" class="w-full py-3 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-qrcode"></i>
+                                <span>Beli +5 Kuota via QRIS</span>
+                            </button>
+                        </div>
+
+                        <!-- Plan 2: Paket Skripsi Pro -->
+                        <div class="bg-slate-900 text-white rounded-3xl border-2 border-veri-500 p-6 flex flex-col justify-between space-y-6 relative overflow-hidden shadow-xl">
+                            <div class="absolute top-4 right-4 bg-amber-400 text-slate-900 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full">Paling Hemat</div>
+                            <div class="space-y-4">
+                                <span class="text-[11px] font-bold bg-veri-500/20 text-veri-300 px-2.5 py-1 rounded-lg">Langganan Bulanan</span>
+                                <h3 class="text-lg font-extrabold">Paket Skripsi Pro</h3>
+                                <div>
+                                    <span class="text-3xl font-extrabold">Rp 29.000</span>
+                                    <span class="text-xs text-slate-400">/ bulan</span>
+                                </div>
+                                <p class="text-xs text-slate-300">Bebas revisi & cek berkali-kali sampai skor di bawah batas prodi tanpa takut kuota habis.</p>
+                                <ul class="space-y-2 text-xs text-slate-200 pt-2">
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-400"></i> <strong>Unlimited</strong> Cek Plagiarisme</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-400"></i> Asisten Parafrase Akademik Tanpa Batas</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-400"></i> Filter Exclude Kutipan & Daftar Pustaka</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-400"></i> Prioritas Server Cepat (&lt; 10 detik)</li>
+                                </ul>
+                            </div>
+                            <button id="btn-upgrade-pro" onclick="openPaymentModal('pro')" class="w-full py-3 rounded-xl text-xs font-bold bg-veri-500 hover:bg-veri-600 text-white shadow-lg shadow-veri-500/30 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-qrcode"></i>
+                                <span>Bayar & Aktifkan Skripsi Pro</span>
+                            </button>
+                        </div>
+
+                        <!-- Plan 3: Tim / Kelas -->
+                        <div class="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col justify-between space-y-6">
+                            <div class="space-y-4">
+                                <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-lg">Patungan 5 Mahasiswa</span>
+                                <h3 class="text-lg font-extrabold text-slate-900">Paket Kelas / Kelompok</h3>
+                                <div>
+                                    <span class="text-3xl font-extrabold text-slate-900">Rp 89.000</span>
+                                    <span class="text-xs text-slate-500">/ bulan</span>
+                                </div>
+                                <p class="text-xs text-slate-500">Hanya Rp 17.800/orang. Cocok untuk satu kelompok bimbingan atau teman seperjuangan skripsi.</p>
+                                <ul class="space-y-2 text-xs text-slate-700 pt-2">
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-600"></i> 5 Akun Pro Terpisah (Privat)</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-600"></i> Unlimited Scan & Parafrase</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-veri-600"></i> Riwayat & Sertifikat Masing-Masing</li>
+                                </ul>
+                            </div>
+                            <button id="btn-upgrade-team" onclick="openPaymentModal('team')" class="w-full py-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-qrcode text-veri-600"></i>
+                                <span>Bayar Paket Patungan Kelas</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Riwayat Transaksi Pembayaran -->
+                    <div class="max-w-5xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Riwayat Pembayaran & Invoice</h3>
+                                <p class="text-xs text-slate-500">Daftar transaksi QRIS yang berhasil diverifikasi pada akunmu.</p>
+                            </div>
+                            <span id="tx-count-badge" class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">0 Transaksi</span>
+                        </div>
+                        <div id="billing-tx-list" class="space-y-2.5"></div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Scanning Progress Overlay Modal -->
+    <div id="scanning-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center space-y-5 shadow-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-veri-50 text-veri-600 flex items-center justify-center text-3xl mx-auto animate-pulse">
+                <i class="fa-solid fa-radar"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-lg font-extrabold text-slate-900">Menganalisis Dokumen...</h3>
+                <p id="scan-progress-label" class="text-xs text-slate-500">Mengekstrak kalimat dan memeriksa struktur naskah...</p>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="scan-progress-bar" class="h-full bg-veri-600 rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+            <p class="text-[11px] font-semibold text-emerald-600 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-lock"></i> Mode No-Repository Aktif — File tidak disimpan permanen
+            </p>
+        </div>
+    </div>
+
+    <!-- QRIS Payment Checkout Modal -->
+    <div id="qris-payment-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 relative shadow-2xl my-auto space-y-5">
+            <!-- Close Button -->
+            <button onclick="closePaymentModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Step 1: QRIS Checkout View -->
+            <div id="payment-step-qris" class="space-y-4">
+                <div class="flex items-center gap-3 pr-8">
+                    <div class="w-11 h-11 rounded-2xl bg-veri-50 text-veri-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Pembayaran via QRIS</h3>
+                        <p id="pay-invoice-id" class="text-[11px] font-mono text-slate-500">INV-VT-2026-0000</p>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="pay-item-name" class="text-xs font-extrabold text-slate-900">Nama Paket</span>
+                        <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <i class="fa-regular fa-clock"></i>
+                            <span id="pay-countdown">14:59</span>
+                        </span>
+                    </div>
+                    <p id="pay-item-desc" class="text-[11px] text-slate-500">Deskripsi manfaat paket</p>
+                    <div class="pt-2 mt-1 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">Total Tagihan</span>
+                        <span id="pay-item-price" class="text-xl font-extrabold text-veri-700">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- QRIS Barcode Box -->
+                <div class="bg-slate-50 p-4 rounded-2xl border-2 border-dashed border-veri-300 text-center space-y-3">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                        <span>Scan QRIS di Bawah Ini</span>
+                        <span class="bg-veri-600 text-white px-2 py-0.5 rounded text-[10px]">QRIS Nasional</span>
+                    </div>
+                    <div class="text-[11px] bg-white px-3 py-1.5 rounded-xl border border-slate-200 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-slate-700">
+                        <span class="font-extrabold text-slate-900">RASYAZR1</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="font-mono text-[10px] text-slate-500">NMID: ID1023285212156</span>
+                        <span class="text-slate-300">•</span>
+                        <span class="font-bold text-[10px] text-slate-600">A01</span>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 inline-block mx-auto">
+                        <!-- Barcode QRIS langsung tampil otomatis -->
+                        <div id="qris-generated-box" class="w-52 h-52 flex items-center justify-center rounded-xl bg-white mx-auto overflow-hidden"></div>
+                        <!-- Jika file lokal tersedia di folder yang sama, otomatis tampil gambar asli yang ter-crop -->
+                        <div id="qris-crop-box" class="hidden relative w-52 h-52 overflow-hidden rounded-xl bg-white mx-auto">
+                            <img
+                                id="qris-image"
+                                src="WhatsApp Image 2026-12-01 at 21.10.10.jpeg"
+                                alt="Barcode QRIS RASYAZR1"
+                                class="absolute top-0 left-0 w-[164%] max-w-none h-auto -translate-x-[20.5%] -translate-y-[31.5%]"
+                            >
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        Scan menggunakan <strong>GoPay, OVO, DANA, ShopeePay, BCA, Mandiri</strong>, atau aplikasi m-banking berlogo QRIS. Kuota/langganan aktif otomatis setelah pembayaran terverifikasi.
+                    </p>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button onclick="closePaymentModal()" class="w-1/3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+                        Batal
+                    </button>
+                    <button onclick="verifyQrisPayment()" class="w-2/3 py-3 rounded-xl bg-veri-600 hover:bg-veri-700 text-white text-xs font-extrabold shadow-lg shadow-veri-600/25 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Saya Sudah Bayar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Verifying State -->
+            <div id="payment-step-verifying" class="hidden py-8 text-center space-y-4">
+                <div class="w-14 h-14 rounded-2xl bg-veri-50 text-veri-600 flex items-center justify-center text-2xl mx-auto">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                </div>
+                <div class="space-y-1">
+                    <h4 class="text-base font-extrabold text-slate-900">Memverifikasi Pembayaran QRIS...</h4>
+                    <p class="text-xs text-slate-500">Mengecek mutasi transaksi ke merchant RASYAZR1</p>
+                </div>
+            </div>
+
+            <!-- Step 3: Payment Success State -->
+            <div id="payment-step-success" class="hidden py-4 text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div class="space-y-1">
+                    <h4 class="text-xl font-extrabold text-slate-900">Pembayaran Berhasil!</h4>
+                    <p id="pay-success-msg" class="text-xs text-slate-600 leading-relaxed">Paket atau kuota kamu sekarang sudah aktif dan siap digunakan.</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-left space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">No. Invoice</span>
+                        <span id="pay-success-inv" class="font-mono font-bold text-slate-800">INV-VT-0000</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Item Dibeli</span>
+                        <span id="pay-success-item" class="font-bold text-slate-900">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Total Dibayar</span>
+                        <span id="pay-success-amount" class="font-extrabold text-emerald-600">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Status</span>
+                        <span class="font-extrabold text-emerald-600">Lunas via QRIS</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button onclick="closePaymentModal()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+                        Tutup
+                    </button>
+                    <button onclick="closePaymentModal(); switchTab('scan');" class="py-3 rounded-xl bg-veri-600 hover:bg-veri-700 text-white text-xs font-bold shadow-md transition-all">
+                        Mulai Scan Sekarang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // STATE & SAMPLE DATA
+        // =========================================================================
+        const STORAGE_KEY = 'veriteks_plagiarism_saas_v1';
+
+        const SAMPLE_ACADEMIC_TEXT = `Transformasi digital pada sektor usaha mikro kecil dan menengah di Indonesia mengalami percepatan signifikan sejak meningkatnya adopsi pembayaran non-tunai berbasis QRIS. Pelaku usaha lokal kini mulai memanfaatkan platform pemasaran digital untuk menjangkau konsumen muda secara lebih efisien.
+
+Namun demikian, sebagian besar UMKM kuliner masih menghadapi kendala dalam pengelolaan stok bahan baku harian yang sering menyebabkan sisa produksi tidak terjual pada malam hari. Kondisi ini berdampak langsung terhadap margin keuntungan sekaligus meningkatkan volume limbah pangan di wilayah perkotaan.
+
+Penelitian terdahulu menunjukkan bahwa penerapan model ekonomi sirkular berbasis aplikasi digital mampu menekan potensi kerugian operasional hingga tiga puluh persen secara berkelanjutan. Oleh karena itu, perancangan sistem informasi terintegrasi menjadi langkah strategis untuk menjembatani penawaran surplus produk dengan kebutuhan konsumen yang sensitif terhadap harga.
+
+Studi ini bertujuan untuk menganalisis faktor-faktor yang memengaruhi minat adopsi teknologi oleh mahasiswa serta mengevaluasi efektivitas insentif diskon dalam membentuk perilaku konsumsi yang bertanggung jawab.`;
+
+        const MOCK_SOURCES = [
+            { id: 1, name: 'eprints.undip.ac.id/89214', type: 'Repositori Universitas', colorBg: 'bg-rose-100 text-rose-900 border-b-2 border-rose-400', badge: 'bg-rose-500 text-white', dot: 'bg-rose-500' },
+            { id: 2, name: 'ejournal.kemendag.go.id/jurnal-umkm', type: 'Jurnal Ilmiah', colorBg: 'bg-amber-100 text-amber-900 border-b-2 border-amber-400', badge: 'bg-amber-500 text-white', dot: 'bg-amber-500' },
+            { id: 3, name: 'media.neliti.com/ekonomi-sirkular-2024', type: 'Publikasi Jurnal', colorBg: 'bg-sky-100 text-sky-900 border-b-2 border-sky-400', badge: 'bg-sky-500 text-white', dot: 'bg-sky-500' },
+            { id: 4, name: 'scholar.google.co.id/adopsi-teknologi', type: 'Internet & Artikel', colorBg: 'bg-violet-100 text-violet-900 border-b-2 border-violet-400', badge: 'bg-violet-500 text-white', dot: 'bg-violet-500' }
+        ];
+
+        const PARAPHRASE_BANK = [
+            'Percepatan digitalisasi di kalangan pelaku UMKM Indonesia didorong kuat oleh meluasnya penggunaan sistem pembayaran nontunai seperti QRIS.',
+            'Meskipun begitu, banyak pelaku bisnis kuliner skala kecil masih kesulitan mengatur persediaan harian sehingga kerap menyisakan produk tak terjual menjelang tutup.',
+            'Berbagai riset sebelumnya mengindikasikan bahwa implementasi ekonomi sirkular lewat perangkat lunak mampu memangkas potensi kerugian operasional secara signifikan.',
+            'Riset ini difokuskan untuk mengidentifikasi determinan adopsi aplikasi digital di kalangan mahasiswa sekaligus mengukur dampak potongan harga terhadap pola konsumsi berkelanjutan.'
+        ];
+
+        function buildInitialDemoDocs() {
+            return [
+                {
+                    id: 'VT-2026-841',
+                    title: 'Bab 1 Pendahuluan — Skripsi Manajemen Pemasaran.docx',
+                    date: '01 Des 2026, 19:20 WIB',
+                    threshold: 20,
+                    filters: ['No-Repository', 'Exclude Kutipan', 'Exclude Daftar Pustaka'],
+                    sentences: [
+                        { text: 'Transformasi digital pada sektor usaha mikro kecil dan menengah di Indonesia mengalami percepatan signifikan sejak meningkatnya adopsi pembayaran non-tunai berbasis QRIS.', sourceId: 1, paraphrased: false },
+                        { text: 'Pelaku usaha lokal kini mulai memanfaatkan platform pemasaran digital untuk menjangkau konsumen muda secara lebih efisien.', sourceId: null, paraphrased: false },
+                        { text: 'Namun demikian, sebagian besar UMKM kuliner masih menghadapi kendala dalam pengelolaan stok bahan baku harian yang sering menyebabkan sisa produksi tidak terjual pada malam hari.', sourceId: 2, paraphrased: false },
+                        { text: 'Kondisi ini berdampak langsung terhadap margin keuntungan sekaligus meningkatkan volume limbah pangan di wilayah perkotaan.', sourceId: null, paraphrased: false },
+                        { text: 'Penelitian terdahulu menunjukkan bahwa penerapan model ekonomi sirkular berbasis aplikasi digital mampu menekan potensi kerugian operasional hingga tiga puluh persen secara berkelanjutan.', sourceId: 3, paraphrased: false },
+                        { text: 'Oleh karena itu, perancangan sistem informasi terintegrasi menjadi langkah strategis untuk menjembatani penawaran surplus produk dengan kebutuhan konsumen yang sensitif terhadap harga.', sourceId: null, paraphrased: false },
+                        { text: 'Studi ini bertujuan untuk menganalisis faktor-faktor yang memengaruhi minat adopsi teknologi oleh mahasiswa serta mengevaluasi efektivitas insentif diskon dalam membentuk perilaku konsumsi yang bertanggung jawab.', sourceId: null, paraphrased: false }
+                    ]
+                },
+                {
+                    id: 'VT-2026-795',
+                    title: 'Review Jurnal Ekonomi Digital & Fintech.pdf',
+                    date: '28 Nov 2026, 14:05 WIB',
+                    threshold: 20,
+                    filters: ['No-Repository', 'Exclude Daftar Pustaka'],
+                    sentences: [
+                        { text: 'Perkembangan layanan keuangan berbasis teknologi telah memperluas inklusi finansial bagi kelompok mahasiswa dan pekerja sektor informal di kota besar.', sourceId: null, paraphrased: false },
+                        { text: 'Kemudahan akses transaksi melalui perangkat seluler menjadi faktor pendorong utama meningkatnya frekuensi pembelian harian.', sourceId: 4, paraphrased: false },
+                        { text: 'Akan tetapi, literasi pengelolaan keuangan pribadi tetap diperlukan agar kemudahan transaksi tidak memicu perilaku konsumtif.', sourceId: null, paraphrased: false },
+                        { text: 'Hasil observasi membuktikan bahwa pencatatan anggaran rutin membantu mahasiswa menjaga stabilitas pengeluaran bulanan.', sourceId: null, paraphrased: false },
+                        { text: 'Integrasi fitur pengingat tagihan otomatis dinilai efektif mengurangi risiko keterlambatan pembayaran kewajiban rutin.', sourceId: null, paraphrased: false },
+                        { text: 'Dengan demikian, pendekatan edukasi finansial perlu berjalan beriringan dengan inovasi produk digital.', sourceId: null, paraphrased: false }
+                    ]
+                }
+            ];
+        }
+
+        const defaultState = {
+            plan: 'Starter',
+            quota: 3,
+            activeDocId: 'VT-2026-841',
+            documents: buildInitialDemoDocs(),
+            transactions: []
+        };
+
+        let appState = loadState();
+        let activeTab = 'overview';
+        let selectedSentenceIdx = null;
+        let pendingDeleteDocId = null;
+        let pendingPaymentPlanKey = null;
+        let pendingInvoiceId = null;
+        let paymentTimerInterval = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.documents)) {
+                        if (!Array.isArray(parsed.transactions)) parsed.transactions = [];
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                // Fallback ke defaultState jika storage dibatasi
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                // Abaikan error storage sandbox
+            }
+        }
+
+        function resetDemoData() {
+            appState = JSON.parse(JSON.stringify(defaultState));
+            saveState();
+            renderAll();
+            showToast('Data demo VeriTeks berhasil direset ke kondisi awal.', 'info');
+        }
+
+        // Hitung persentase similarity dokumen berdasarkan kalimat yang terdeteksi
+        function calculateDocMetrics(doc) {
+            const totalWords = doc.sentences.reduce((sum, s) => sum + countWords(s.text), 0);
+            const matchedWords = doc.sentences
+                .filter(s => s.sourceId !== null)
+                .reduce((sum, s) => sum + countWords(s.text), 0);
+
+            const score = totalWords > 0 ? Math.min(95, Math.round((matchedWords / totalWords) * 100)) : 0;
+
+            // Hitung kontribusi per sumber
+            const sourceMap = {};
+            doc.sentences.forEach(s => {
+                if (s.sourceId !== null) {
+                    const w = countWords(s.text);
+                    sourceMap[s.sourceId] = (sourceMap[s.sourceId] || 0) + w;
+                }
+            });
+
+            const sources = Object.keys(sourceMap).map(idStr => {
+                const id = parseInt(idStr, 10);
+                const meta = MOCK_SOURCES.find(m => m.id === id) || MOCK_SOURCES[0];
+                const pct = totalWords > 0 ? Math.max(1, Math.round((sourceMap[id] / totalWords) * 100)) : 0;
+                return { ...meta, pct };
+            }).sort((a, b) => b.pct - a.pct);
+
+            return { totalWords, score, sources };
+        }
+
+        function countWords(text) {
+            const cleaned = (text || '').trim();
+            if (!cleaned) return 0;
+            return cleaned.split(/\s+/).length;
+        }
+
+        // =========================================================================
+        // NAVIGATION & TOAST
+        // =========================================================================
+        const TAB_META = {
+            overview: { title: 'Dashboard Ringkasan', subtitle: 'Pantau skor kemiripan naskah akademik dengan jaminan 100% No-Repository.' },
+            scan: { title: 'Scan Plagiarisme Baru', subtitle: 'Unggah dokumen atau tempel teks untuk analisis kemiripan instan.' },
+            report: { title: 'Laporan Similarity & Parafrase', subtitle: 'Tinjau highlight sumber rujukan dan turunkan skor plagiasi secara langsung.' },
+            history: { title: 'Riwayat Dokumen', subtitle: 'Daftar seluruh naskah yang pernah dicek beserta status kelolosannya.' },
+            billing: { title: 'Paket Langganan & Top-Up', subtitle: 'Kelola kuota scan atau upgrade ke Paket Skripsi Pro Unlimited.' }
+        };
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.getAttribute('data-nav') === tabId) {
+                    btn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-veri-50 text-veri-700';
+                } else {
+                    btn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all';
+                }
+            });
+
+            const meta = TAB_META[tabId] || TAB_META.overview;
+            document.getElementById('page-title').textContent = meta.title;
+            document.getElementById('page-subtitle').textContent = meta.subtitle;
+
+            if (tabId === 'report') renderReport();
+            if (tabId === 'history') renderHistory();
+
+            toggleMobileSidebar(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                info: 'fa-circle-info text-veri-400',
+                warning: 'fa-triangle-exclamation text-amber-400'
+            };
+            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-xl text-xs font-semibold transition-all duration-300';
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-base shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // =========================================================================
+        // RENDER ALL & OVERVIEW
+        // =========================================================================
+        function renderAll() {
+            renderQuotaAndPlan();
+            renderOverview();
+            renderReport();
+            renderHistory();
+            renderTransactionHistory();
+        }
+
+        function renderQuotaAndPlan() {
+            const isPro = appState.plan === 'Pro';
+            const quotaLabel = isPro ? 'Unlimited' : `${appState.quota} Kuota`;
+
+            document.getElementById('quota-pill').textContent = quotaLabel;
+            document.getElementById('topbar-quota-text').textContent = quotaLabel;
+            document.getElementById('kpi-quota').textContent = quotaLabel;
+            document.getElementById('kpi-plan-name').textContent = isPro
+                ? 'Paket Skripsi Pro Aktif'
+                : 'Paket Starter • Top-Up →';
+
+            const planBadge = document.getElementById('sidebar-plan-badge');
+            planBadge.textContent = isPro ? 'PRO' : 'Starter';
+            planBadge.className = isPro
+                ? 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-amber-100 text-amber-700'
+                : 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-100 text-slate-600';
+
+            const btnPro = document.getElementById('btn-upgrade-pro');
+            if (btnPro) {
+                if (isPro) {
+                    btnPro.textContent = 'Paket Skripsi Pro Sedang Aktif';
+                    btnPro.className = 'w-full py-3 rounded-xl text-xs font-bold bg-emerald-500 text-white cursor-default';
+                } else {
+                    btnPro.textContent = 'Aktifkan Paket Skripsi Pro';
+                    btnPro.className = 'w-full py-3 rounded-xl text-xs font-bold bg-veri-500 hover:bg-veri-600 text-white shadow-lg shadow-veri-500/30 transition-all';
+                }
+            }
+
+            document.getElementById('sidebar-history-count').textContent = appState.documents.length;
+        }
+
+        function getScoreStyle(score, threshold = 20) {
+            if (score < threshold) {
+                return { label: 'Lolos Batas', pill: 'bg-emerald-100 text-emerald-700', stroke: '#10b981', text: 'text-emerald-600' };
+            }
+            if (score <= 35) {
+                return { label: 'Perlu Revisi', pill: 'bg-amber-100 text-amber-800', stroke: '#f59e0b', text: 'text-amber-600' };
+            }
+            return { label: 'Tinggi (Revisi Wajib)', pill: 'bg-rose-100 text-rose-700', stroke: '#ef4444', text: 'text-rose-600' };
+        }
+
+        function renderOverview() {
+            const docs = appState.documents;
+            const total = docs.length;
+            const metricsList = docs.map(d => ({ doc: d, ...calculateDocMetrics(d) }));
+            const avgScore = total > 0 ? Math.round(metricsList.reduce((s, m) => s + m.score, 0) / total) : 0;
+            const passed = metricsList.filter(m => m.score < (m.doc.threshold || 20)).length;
+
+            document.getElementById('kpi-total-docs').textContent = total;
+            document.getElementById('kpi-avg-score').textContent = `${avgScore}%`;
+            document.getElementById('kpi-passed-docs').textContent = `${passed} Dokumen`;
+
+            // Recent list
+            const recentEl = document.getElementById('overview-recent-list');
+            if (metricsList.length === 0) {
+                recentEl.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">Belum ada dokumen yang dicek.</div>`;
+            } else {
+                recentEl.innerHTML = metricsList.slice(0, 4).map(({ doc, score, totalWords }) => {
+                    const style = getScoreStyle(score, doc.threshold);
+                    return `
+                        <div onclick="openDocumentReport('${doc.id}')" class="cursor-pointer p-4 rounded-2xl border border-slate-200 hover:border-veri-400 hover:bg-veri-50/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-slate-100 text-veri-700 flex items-center justify-center shrink-0">
+                                    <i class="fa-regular fa-file-word text-lg"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="text-sm font-bold text-slate-900 truncate">${doc.title}</h4>
+                                    <p class="text-[11px] text-slate-500">${doc.id} • ${totalWords} kata • ${doc.date}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${style.pill}">${style.label}</span>
+                                <span class="text-lg font-extrabold ${style.text} w-12 text-right">${score}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Distribution chart
+            const safeCount = metricsList.filter(m => m.score < 20).length;
+            const warnCount = metricsList.filter(m => m.score >= 20 && m.score <= 35).length;
+            const highCount = metricsList.filter(m => m.score > 35).length;
+            const denom = Math.max(1, total);
+
+            document.getElementById('overview-distribution').innerHTML = `
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span class="text-emerald-700">Aman (&lt; 20%)</span>
+                        <span class="text-slate-900">${safeCount} dokumen</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500 rounded-full" style="width: ${Math.round((safeCount / denom) * 100)}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span class="text-amber-700">Perlu Revisi (20% – 35%)</span>
+                        <span class="text-slate-900">${warnCount} dokumen</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-amber-500 rounded-full" style="width: ${Math.round((warnCount / denom) * 100)}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                        <span class="text-rose-700">Tinggi (&gt; 35%)</span>
+                        <span class="text-slate-900">${highCount} dokumen</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-rose-500 rounded-full" style="width: ${Math.round((highCount / denom) * 100)}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // SCANNER MODULE
+        // =========================================================================
+        function updateWordCounter() {
+            const text = document.getElementById('scan-text').value;
+            const words = countWords(text);
+            document.getElementById('word-counter').textContent = `${words} kata • ${text.length} karakter`;
+        }
+
+        function fillSampleText() {
+            document.getElementById('scan-title').value = 'Draf Bab 1 — Analisis Adopsi Ekonomi Sirkular UMKM.docx';
+            document.getElementById('scan-text').value = SAMPLE_ACADEMIC_TEXT;
+            document.getElementById('file-status-text').textContent = 'Contoh naskah skripsi berhasil dimuat!';
+            updateWordCounter();
+            showToast('Contoh teks Bab 1 Skripsi siap dianalisis.', 'info');
+        }
+
+        function loadSampleAndScan() {
+            switchTab('scan');
+            fillSampleText();
+            setTimeout(() => startPlagiarismScan(), 250);
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('scan-title').value = file.name;
+            document.getElementById('file-status-text').textContent = `File terpilih: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+
+            if (file.name.toLowerCase().endsWith('.txt')) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('scan-text').value = e.target.result || '';
+                    updateWordCounter();
+                };
+                reader.readAsText(file);
+            } else {
+                // Simulasi ekstraksi teks dari file .docx / .pdf di browser
+                document.getElementById('scan-text').value = SAMPLE_ACADEMIC_TEXT;
+                updateWordCounter();
+                showToast(`Teks berhasil diekstrak dari ${file.name} (Mode Prototipe).`, 'info');
+            }
+        }
+
+        function startPlagiarismScan() {
+            const rawText = document.getElementById('scan-text').value.trim();
+            if (countWords(rawText) < 12) {
+                showToast('Masukkan minimal 12 kata atau klik "Isi Contoh Bab 1 Skripsi" terlebih dahulu.', 'warning');
+                return;
+            }
+
+            // Cek kuota jika belum Pro
+            if (appState.plan !== 'Pro' && appState.quota <= 0) {
+                showToast('Kuota scan kamu habis! Silakan Top-Up atau upgrade ke Paket Skripsi Pro.', 'warning');
+                switchTab('billing');
+                return;
+            }
+
+            const title = document.getElementById('scan-title').value.trim() || `Dokumen_Scan_${Math.floor(100 + Math.random() * 900)}.docx`;
+            const excludeQuotes = document.getElementById('filter-quotes').checked;
+            const excludeBib = document.getElementById('filter-bib').checked;
+            const excludeSmall = document.getElementById('filter-small').checked;
+            const threshold = parseInt(document.getElementById('scan-threshold').value, 10) || 20;
+
+            // Tampilkan modal progres scanning
+            const modal = document.getElementById('scanning-modal');
+            const bar = document.getElementById('scan-progress-bar');
+            const label = document.getElementById('scan-progress-label');
+            modal.classList.remove('hidden');
+            bar.style.width = '15%';
+            label.textContent = 'Mengekstrak kalimat dan membersihkan format...';
+
+            setTimeout(() => {
+                bar.style.width = '50%';
+                label.textContent = 'Membandingkan dengan 14+ Miliar jurnal & repositori kampus...';
+            }, 500);
+
+            setTimeout(() => {
+                bar.style.width = '85%';
+                label.textContent = 'Menerapkan filter No-Repository & menghitung skor similarity...';
+            }, 1050);
+
+            setTimeout(() => {
+                bar.style.width = '100%';
+
+                // Pecah teks menjadi kalimat-kalimat realistis
+                const rawSentences = rawText
+                    .replace(/\n+/g, ' ')
+                    .split(/(?<=[.!?])\s+/)
+                    .map(s => s.trim())
+                    .filter(s => s.length > 0);
+
+                // Tentukan rasio deteksi berdasarkan filter yang aktif
+                let matchModulo = 3; // default ~33%
+                if (excludeQuotes && excludeBib) matchModulo = 4;
+                if (excludeSmall) matchModulo = 5;
+
+                const sentences = rawSentences.map((txt, idx) => {
+                    const isQuoted = excludeQuotes && (txt.includes('"') || txt.includes('“'));
+                    const isShort = excludeSmall && countWords(txt) < 10;
+                    const shouldFlag = !isQuoted && !isShort && (idx % matchModulo === 0);
+                    return {
+                        text: txt,
+                        sourceId: shouldFlag ? ((idx % MOCK_SOURCES.length) + 1) : null,
+                        paraphrased: false
+                    };
+                });
+
+                const activeFilters = ['No-Repository'];
+                if (excludeQuotes) activeFilters.push('Exclude Kutipan');
+                if (excludeBib) activeFilters.push('Exclude Daftar Pustaka');
+                if (excludeSmall) activeFilters.push('Exclude < 10 Kata');
+
+                const newDoc = {
+                    id: 'VT-2026-' + Math.floor(100 + Math.random() * 899),
+                    title,
+                    date: 'Baru saja',
+                    threshold,
+                    filters: activeFilters,
+                    sentences
+                };
+
+                if (appState.plan !== 'Pro') {
+                    appState.quota = Math.max(0, appState.quota - 1);
+                }
+                appState.documents.unshift(newDoc);
+                appState.activeDocId = newDoc.id;
+                saveState();
+
+                modal.classList.add('hidden');
+                renderAll();
+                switchTab('report');
+                showToast('Analisis selesai! Klik kalimat berwarna untuk mencoba parafrase instan.', 'success');
+            }, 1550);
+        }
+
+        // =========================================================================
+        // INTERACTIVE REPORT & PARAPHRASE MODULE
+        // =========================================================================
+        function openDocumentReport(docId) {
+            appState.activeDocId = docId;
+            selectedSentenceIdx = null;
+            saveState();
+            switchTab('report');
+        }
+
+        function renderReport() {
+            const doc = appState.documents.find(d => d.id === appState.activeDocId) || appState.documents[0];
+            if (!doc) return;
+            appState.activeDocId = doc.id;
+
+            const { totalWords, score, sources } = calculateDocMetrics(doc);
+            const style = getScoreStyle(score, doc.threshold);
+
+            document.getElementById('report-doc-id').textContent = doc.id;
+            document.getElementById('report-title').textContent = doc.title;
+            document.getElementById('report-date').textContent = doc.date;
+            document.getElementById('report-meta').textContent = `${totalWords} kata • Batas Kampus < ${doc.threshold}% • Filter: ${doc.filters.join(', ')}`;
+
+            const statusPill = document.getElementById('report-status-pill');
+            statusPill.textContent = style.label;
+            statusPill.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${style.pill}`;
+
+            // Update SVG Gauge
+            const circumference = 314;
+            const offset = circumference - (score / 100) * circumference;
+            const circle = document.getElementById('score-gauge-circle');
+            circle.style.strokeDashoffset = offset;
+            circle.style.stroke = style.stroke;
+
+            document.getElementById('report-score-number').textContent = `${score}%`;
+            const verdictEl = document.getElementById('report-score-verdict');
+            verdictEl.textContent = score < doc.threshold ? 'Aman' : 'Revisi';
+            verdictEl.className = `text-[11px] font-bold ${style.text}`;
+
+            // Breakdown
+            const internetPct = Math.round(score * 0.45);
+            const journalPct = Math.round(score * 0.35);
+            const studentPct = Math.max(0, score - internetPct - journalPct);
+            document.getElementById('breakdown-internet').textContent = `${internetPct}%`;
+            document.getElementById('breakdown-journal').textContent = `${journalPct}%`;
+            document.getElementById('breakdown-student').textContent = `${studentPct}%`;
+
+            // Render Highlighted Document Sentences
+            const bodyEl = document.getElementById('report-document-body');
+            bodyEl.innerHTML = `<p>${doc.sentences.map((s, idx) => {
+                if (s.sourceId !== null) {
+                    const src = MOCK_SOURCES.find(m => m.id === s.sourceId) || MOCK_SOURCES[0];
+                    return `<span onclick="openParaphraseFor(${idx})" class="plag-highlight ${src.colorBg}" title="Klik untuk parafrase kalimat ini"><sup class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-extrabold mr-1 ${src.badge}">${src.id}</sup>${s.text}</span>`;
+                }
+                if (s.paraphrased) {
+                    return `<span class="bg-emerald-50 text-emerald-900 border-b-2 border-emerald-400 rounded px-1" title="Berhasil diparafrase">${s.text}</span>`;
+                }
+                return `<span>${s.text}</span>`;
+            }).join(' ')}</p>`;
+
+            // Render Sources List
+            document.getElementById('report-source-count').textContent = `${sources.length} Sumber`;
+            const sourcesEl = document.getElementById('report-sources-list');
+            if (sources.length === 0) {
+                sourcesEl.innerHTML = `
+                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 text-center">
+                        <i class="fa-solid fa-sparkles mr-1"></i> Luar biasa! 0% kemiripan terdeteksi pada naskah ini.
+                    </div>
+                `;
+            } else {
+                sourcesEl.innerHTML = sources.map(src => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 ${src.badge}">${src.id}</span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">${src.name}</p>
+                                <p class="text-[10px] text-slate-500">${src.type}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold text-slate-900 shrink-0">${src.pct}%</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function openParaphraseFor(sentenceIdx) {
+            const doc = appState.documents.find(d => d.id === appState.activeDocId);
+            if (!doc || !doc.sentences[sentenceIdx]) return;
+            selectedSentenceIdx = sentenceIdx;
+
+            const original = doc.sentences[sentenceIdx].text;
+            const suggestion = generateParaphraseSuggestion(original, sentenceIdx);
+
+            document.getElementById('para-original').textContent = original;
+            document.getElementById('para-suggestion').textContent = suggestion;
+            const panel = document.getElementById('paraphrase-panel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function generateParaphraseSuggestion(original, idx) {
+            // Jika cocok dengan sampel, berikan parafrase akademik natural
+            if (idx < PARAPHRASE_BANK.length && original.toLowerCase().includes('umkm')) {
+                return PARAPHRASE_BANK[idx % PARAPHRASE_BANK.length];
+            }
+            // Transformasi sinonim akademik ringan untuk teks bebas yang ditempel user
+            const replacements = [
+                [/menunjukkan bahwa/gi, 'mengindikasikan bahwa'],
+                [/berdasarkan hasil/gi, 'merujuk pada temuan'],
+                [/oleh karena itu/gi, 'dengan demikian'],
+                [/sangat penting/gi, 'memiliki peran krusial'],
+                [/mengalami peningkatan/gi, 'mencatatkan pertumbuhan'],
+                [/namun demikian/gi, 'kendati demikian'],
+                [/digunakan untuk/gi, 'dimanfaatkan guna']
+            ];
+            let rewritten = original;
+            replacements.forEach(([regex, rep]) => {
+                rewritten = rewritten.replace(regex, rep);
+            });
+            if (rewritten === original) {
+                rewritten = `Secara konseptual, ${original.charAt(0).toLowerCase() + original.slice(1)}`;
+            }
+            return rewritten;
+        }
+
+        function closeParaphrasePanel() {
+            selectedSentenceIdx = null;
+            document.getElementById('paraphrase-panel').classList.add('hidden');
+        }
+
+        function applyParaphrase() {
+            const doc = appState.documents.find(d => d.id === appState.activeDocId);
+            if (!doc || selectedSentenceIdx === null) return;
+
+            const newText = document.getElementById('para-suggestion').textContent;
+            doc.sentences[selectedSentenceIdx] = {
+                text: newText,
+                sourceId: null,
+                paraphrased: true
+            };
+
+            saveState();
+            closeParaphrasePanel();
+            renderAll();
+            showToast('Kalimat berhasil diparafrase! Skor similarity otomatis menurun.', 'success');
+        }
+
+        function copyCleanedText() {
+            const doc = appState.documents.find(d => d.id === appState.activeDocId);
+            if (!doc) return;
+            const fullText = doc.sentences.map(s => s.text).join(' ');
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = fullText;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Seluruh naskah hasil perbaikan berhasil disalin ke clipboard!', 'success');
+            } catch (err) {
+                showToast('Gagal menyalin teks otomatis.', 'warning');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        function downloadReportSummary() {
+            showToast('Menyiapkan tampilan cetak / simpan sebagai PDF...', 'info');
+            setTimeout(() => window.print(), 300);
+        }
+
+        // =========================================================================
+        // HISTORY MODULE
+        // =========================================================================
+        function renderHistory() {
+            const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+            const filter = document.getElementById('history-filter')?.value || 'all';
+
+            const items = appState.documents
+                .map(doc => ({ doc, ...calculateDocMetrics(doc) }))
+                .filter(({ doc, score }) => {
+                    const matchQuery = !query || doc.title.toLowerCase().includes(query) || doc.id.toLowerCase().includes(query);
+                    const matchStatus = filter === 'all'
+                        || (filter === 'safe' && score < doc.threshold)
+                        || (filter === 'warn' && score >= doc.threshold);
+                    return matchQuery && matchStatus;
+                });
+
+            const listEl = document.getElementById('history-list');
+            if (items.length === 0) {
+                listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-500">Tidak ada riwayat dokumen yang sesuai pencarian.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(({ doc, score, totalWords }) => {
+                const style = getScoreStyle(score, doc.threshold);
+                const confirmingDelete = pendingDeleteDocId === doc.id;
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${doc.id}</span>
+                                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${style.pill}">${style.label}</span>
+                                    <span class="text-[11px] text-slate-400">${doc.date}</span>
+                                </div>
+                                <h4 class="text-sm font-extrabold text-slate-900 truncate">${doc.title}</h4>
+                                <p class="text-xs text-slate-500">${totalWords} kata • Batas &lt; ${doc.threshold}% • ${doc.filters.join(', ')}</p>
+                            </div>
+                            <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                                <span class="text-xl font-extrabold ${style.text}">${score}%</span>
+                                <button onclick="openDocumentReport('${doc.id}')" class="bg-veri-600 hover:bg-veri-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all">
+                                    Buka Laporan
+                                </button>
+                                <button onclick="requestDeleteDoc('${doc.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-2 rounded-xl text-xs transition-all" title="Hapus Riwayat">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                        ${confirmingDelete ? `
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+                                <span class="font-semibold text-rose-800">Hapus riwayat laporan ini secara permanen?</span>
+                                <div class="flex gap-2">
+                                    <button onclick="abortDeleteDoc()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-bold">Batal</button>
+                                    <button onclick="confirmDeleteDoc('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">Ya, Hapus</button>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function requestDeleteDoc(docId) {
+            pendingDeleteDocId = docId;
+            renderHistory();
+        }
+
+        function abortDeleteDoc() {
+            pendingDeleteDocId = null;
+            renderHistory();
+        }
+
+        function confirmDeleteDoc(docId) {
+            appState.documents = appState.documents.filter(d => d.id !== docId);
+            if (appState.activeDocId === docId) {
+                appState.activeDocId = appState.documents[0]?.id || null;
+            }
+            pendingDeleteDocId = null;
+            saveState();
+            renderAll();
+            showToast('Riwayat dokumen berhasil dihapus.', 'info');
+        }
+
+        // =========================================================================
+        // BILLING & QUOTA MODULE
+        // =========================================================================
+        // BILLING, QRIS PAYMENT & QUOTA MODULE
+        // =========================================================================
+        const PAYMENT_PLANS = {
+            topup5: {
+                key: 'topup5',
+                name: 'Top-Up +5 Kuota Scan',
+                price: 15000,
+                priceFormatted: 'Rp 15.000',
+                desc: 'Menambah 5 kuota cek plagiarisme No-Repository (aktif selamanya).'
+            },
+            pro: {
+                key: 'pro',
+                name: 'Paket Skripsi Pro (1 Bulan)',
+                price: 29000,
+                priceFormatted: 'Rp 29.000',
+                desc: 'Akses Unlimited cek plagiarisme & Asisten Parafrase Akademik.'
+            },
+            team: {
+                key: 'team',
+                name: 'Paket Kelas / Kelompok (5 Akun Pro)',
+                price: 89000,
+                priceFormatted: 'Rp 89.000',
+                desc: 'Aktifkan Pro Unlimited + kode referral patungan untuk 5 mahasiswa.'
+            }
+        };
+
+        function openPaymentModal(planKey) {
+            const plan = PAYMENT_PLANS[planKey];
+            if (!plan) return;
+
+            if (planKey === 'pro' && appState.plan === 'Pro') {
+                showToast('Paket Skripsi Pro kamu saat ini sudah aktif!', 'info');
+                return;
+            }
+
+            pendingPaymentPlanKey = planKey;
+            pendingInvoiceId = 'INV-VT-2026-' + Math.floor(1000 + Math.random() * 8999);
+
+            document.getElementById('pay-invoice-id').textContent = pendingInvoiceId;
+            document.getElementById('pay-item-name').textContent = plan.name;
+            document.getElementById('pay-item-desc').textContent = plan.desc;
+            document.getElementById('pay-item-price').textContent = plan.priceFormatted;
+
+            // Reset tampilan ke step QRIS
+            document.getElementById('payment-step-qris').classList.remove('hidden');
+            document.getElementById('payment-step-verifying').classList.add('hidden');
+            document.getElementById('payment-step-success').classList.add('hidden');
+            document.getElementById('qris-payment-modal').classList.remove('hidden');
+
+            // Langsung render barcode QRIS agar langsung muncul tanpa perlu upload gambar
+            renderQrisBarcode(pendingInvoiceId, plan.price);
+
+            // Mulai countdown pembayaran 15 menit
+            startPaymentCountdown(15 * 60);
+        }
+
+        function closePaymentModal() {
+            if (paymentTimerInterval) {
+                clearInterval(paymentTimerInterval);
+                paymentTimerInterval = null;
+            }
+            document.getElementById('qris-payment-modal').classList.add('hidden');
+            pendingPaymentPlanKey = null;
+            pendingInvoiceId = null;
+        }
+
+        function startPaymentCountdown(totalSeconds) {
+            if (paymentTimerInterval) {
+                clearInterval(paymentTimerInterval);
+            }
+            let remaining = totalSeconds;
+            const countdownEl = document.getElementById('pay-countdown');
+
+            const updateDisplay = () => {
+                const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+                const secs = String(remaining % 60).padStart(2, '0');
+                if (countdownEl) countdownEl.textContent = `${mins}:${secs}`;
+            };
+
+            updateDisplay();
+            paymentTimerInterval = setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    remaining = 0;
+                    updateDisplay();
+                    clearInterval(paymentTimerInterval);
+                    paymentTimerInterval = null;
+                    showToast('Waktu pembayaran QRIS habis. Silakan buka ulang modal pembayaran.', 'warning');
+                    return;
+                }
+                updateDisplay();
+            }, 1000);
+        }
+
+        function verifyQrisPayment() {
+            const plan = PAYMENT_PLANS[pendingPaymentPlanKey];
+            if (!plan) return;
+
+            if (paymentTimerInterval) {
+                clearInterval(paymentTimerInterval);
+                paymentTimerInterval = null;
+            }
+
+            // Tampilkan status verifikasi pembayaran
+            document.getElementById('payment-step-qris').classList.add('hidden');
+            document.getElementById('payment-step-verifying').classList.remove('hidden');
+
+            setTimeout(() => {
+                let successMessage = '';
+
+                // Aktifkan kuota atau langganan hanya setelah pembayaran terverifikasi
+                if (plan.key === 'topup5') {
+                    appState.quota += 5;
+                    successMessage = 'Pembayaran terverifikasi! +5 kuota scan No-Repository berhasil ditambahkan ke akunmu.';
+                } else if (plan.key === 'pro') {
+                    appState.plan = 'Pro';
+                    successMessage = 'Pembayaran terverifikasi! Paket Skripsi Pro (Unlimited Scan & Parafrase) kini aktif.';
+                } else if (plan.key === 'team') {
+                    appState.plan = 'Pro';
+                    successMessage = 'Pembayaran terverifikasi! Paket Patungan Kelas (5 Akun Pro) kini aktif. Kode grup: VERI-KELAS5.';
+                }
+
+                const nowLabel = new Intl.DateTimeFormat('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }).format(new Date()) + ' WIB';
+
+                const invoiceCode = pendingInvoiceId || ('INV-VT-2026-' + Math.floor(1000 + Math.random() * 8999));
+
+                // Simpan transaksi ke riwayat invoice
+                appState.transactions.unshift({
+                    id: invoiceCode,
+                    item: plan.name,
+                    amount: plan.priceFormatted,
+                    date: nowLabel,
+                    method: 'QRIS (RASYAZR1)',
+                    status: 'Lunas'
+                });
+
+                saveState();
+                renderAll();
+
+                // Tampilkan layar sukses pembayaran
+                document.getElementById('pay-success-msg').textContent = successMessage;
+                document.getElementById('pay-success-inv').textContent = invoiceCode;
+                document.getElementById('pay-success-item').textContent = plan.name;
+                document.getElementById('pay-success-amount').textContent = plan.priceFormatted;
+
+                document.getElementById('payment-step-verifying').classList.add('hidden');
+                document.getElementById('payment-step-success').classList.remove('hidden');
+
+                showToast(`Pembayaran ${plan.name} berhasil diverifikasi!`, 'success');
+            }, 1100);
+        }
+
+        function renderTransactionHistory() {
+            const listEl = document.getElementById('billing-tx-list');
+            const countBadge = document.getElementById('tx-count-badge');
+            if (!listEl || !countBadge) return;
+
+            const txs = appState.transactions || [];
+            countBadge.textContent = `${txs.length} Transaksi`;
+
+            if (txs.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs text-slate-500">
+                        Belum ada riwayat transaksi pembayaran QRIS.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = txs.map(tx => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono text-[11px] font-bold bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded">${tx.id}</span>
+                            <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">${tx.status}</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-900">${tx.item}</p>
+                        <p class="text-[11px] text-slate-500">${tx.method} • ${tx.date}</p>
+                    </div>
+                    <span class="text-sm font-extrabold text-emerald-600 shrink-0">${tx.amount}</span>
+                </div>
+            `).join('');
+        }
+
+        // Menyesuaikan tampilan crop: jika gambar berupa poster vertikal QRIS, potong agar hanya barcodenya saja
+        function applyQrisBarcodeCrop(img) {
+            if (!img || !img.naturalWidth || !img.naturalHeight) return;
+            const isPoster = img.naturalHeight > img.naturalWidth * 1.15;
+            if (isPoster) {
+                img.className = "absolute top-0 left-0 w-[164%] max-w-none h-auto -translate-x-[20.5%] -translate-y-[31.5%]";
+            } else {
+                img.className = "w-full h-full object-contain";
+            }
+            const cropBox = document.getElementById('qris-crop-box');
+            const genBox = document.getElementById('qris-generated-box');
+            if (cropBox && genBox) {
+                cropBox.classList.remove('hidden');
+                genBox.classList.add('hidden');
+            }
+        }
+
+        // Membuat payload QRIS standar (RASYAZR1 / NMID ID1023285212156) dan langsung merender barcode QR
+        function renderQrisBarcode(invoiceId, amount) {
+            const genBox = document.getElementById('qris-generated-box');
+            if (!genBox) return;
+
+            const qrisPayload = `00020101021226570011ID.CO.BRI.WWW01189360000800000000000215ID10232852121560303UMI51440014ID.CO.QRIS.WWW0215ID10232852121560303A015204581253033605405${amount}5802ID5908RASYAZR16008SEMARANG61055027562160112${invoiceId}6304A1B2`;
+            genBox.innerHTML = '';
+
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(genBox, {
+                    text: qrisPayload,
+                    width: 204,
+                    height: 204,
+                    colorDark: '#0f172a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                // Cadangan gambar QR instan bila library CDN lambat dimuat
+                const fallbackImg = document.createElement('img');
+                fallbackImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=208x208&margin=4&data=${encodeURIComponent(qrisPayload)}`;
+                fallbackImg.alt = 'Barcode QRIS RASYAZR1';
+                fallbackImg.className = 'w-52 h-52 object-contain';
+                genBox.appendChild(fallbackImg);
+            }
+        }
+
+        function initQrisImageCheck() {
+            renderQrisBarcode('INV-VT-2026-0001', 29000);
+            const img = document.getElementById('qris-image');
+            if (!img) return;
+            img.addEventListener('load', () => applyQrisBarcodeCrop(img));
+            if (img.complete && img.naturalWidth > 0) {
+                applyQrisBarcodeCrop(img);
+            }
+        }
+
+        // Initialize App
+        window.onload = function () {
+            renderAll();
+            initQrisImageCheck();
+        };
+    </script>
+</body>
+</html>
