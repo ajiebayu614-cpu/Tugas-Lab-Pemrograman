@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serantau Wedding Organizer — Sistem Manajemen Event & SaaS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F5',
+            cream: '#F3EFEA',
+            charcoal: '#1C1917',
+            gold: {
+              light: '#E6C25A',
+              DEFAULT: '#C6972C',
+              dark: '#9A6F14'
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1C1917;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #D9B043 0%, #B3831E 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #C6972C 0%, #8F640C 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-surface {
+      background: #FFFFFF;
+      border: 1px solid #E7E0D6;
+      box-shadow: 0 4px 20px -4px rgba(28, 25, 23, 0.04);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF; }
+      .print-only { display: block !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-white border-b border-[#E7E0D6] sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand Logo SVG -->
+      <div class="flex items-center gap-3">
+        <svg class="w-11 h-12 shrink-0" viewBox="0 0 120 135" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Serantau Wedding">
+          <defs>
+            <linearGradient id="serantauGold" x1="15" y1="10" x2="105" y2="125" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E7C460"/>
+              <stop offset="50%" stop-color="#C69426"/>
+              <stop offset="100%" stop-color="#8C610B"/>
+            </linearGradient>
+          </defs>
+          <!-- Selembayung Roof -->
+          <path d="M60 8C56 18 46 25 34 28L38 33C48 29 55 24 60 17C65 24 72 29 82 33L86 28C74 25 64 18 60 8Z" fill="url(#serantauGold)"/>
+          <polygon points="60,22 66,28 60,34 54,28" fill="url(#serantauGold)"/>
+          <!-- Central S Ribbon -->
+          <path d="M53 36C36 42 32 58 44 70C55 81 74 87 72 103C70 113 62 120 55 125C68 120 80 109 81 95C82 79 65 71 53 60C44 52 46 42 56 38L53 36Z" fill="url(#serantauGold)"/>
+          <path d="M64 36C76 41 81 52 75 63L67 58C70 50 67 43 60 39L64 36Z" fill="url(#serantauGold)"/>
+          <path d="M47 77C39 87 42 104 59 119L57 124C37 109 31 89 41 73L47 77Z" fill="url(#serantauGold)"/>
+          <!-- Left Botanical Leaves -->
+          <path d="M36 86C29 79 22 76 16 78C20 84 26 88 34 90L36 86Z" fill="url(#serantauGold)"/>
+          <path d="M34 94C25 91 17 92 12 96C18 100 26 101 34 98L34 94Z" fill="url(#serantauGold)"/>
+          <path d="M37 102C29 103 23 107 20 112C27 113 33 110 38 105L37 102Z" fill="url(#serantauGold)"/>
+          <!-- Right Botanical Leaves -->
+          <path d="M84 86C91 79 98 76 104 78C100 84 94 88 86 90L84 86Z" fill="url(#serantauGold)"/>
+          <path d="M86 94C95 91 103 92 108 96C102 100 94 101 86 98L86 94Z" fill="url(#serantauGold)"/>
+          <path d="M83 102C91 103 97 107 100 112C93 113 87 110 82 105L83 102Z" fill="url(#serantauGold)"/>
+        </svg>
+        <div>
+          <h1 class="font-serif text-2xl font-bold tracking-wider gold-text leading-none">SERANTAU</h1>
+          <p class="text-[10px] tracking-[0.28em] text-[#78716C] font-semibold mt-1">WEDDING ORGANIZER</p>
+        </div>
+      </div>
+
+      <!-- Active Project Selector & Global Actions -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 bg-ivory border border-[#E7E0D6] rounded-lg px-3 py-1.5">
+          <span class="text-xs font-medium text-[#78716C]">Proyek Aktif:</span>
+          <select id="activeEventSelect" onchange="setActiveEvent(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-charcoal focus:outline-none max-w-[180px] sm:max-w-[230px]">
+            <option value="">-- Belum Ada Event --</option>
+          </select>
+        </div>
+
+        <button onclick="openEventModal()" class="gold-gradient text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm hover:opacity-95 transition">
+          + Buat Event Baru
+        </button>
+
+        <div class="flex items-center gap-1 border-l border-[#E7E0D6] pl-2">
+          <button onclick="exportData()" title="Export Backup JSON" class="text-xs px-2.5 py-1.5 rounded-md border border-[#E7E0D6] hover:bg-ivory text-[#57534E] font-medium">
+            Export
+          </button>
+          <label title="Import Backup JSON" class="text-xs px-2.5 py-1.5 rounded-md border border-[#E7E0D6] hover:bg-ivory text-[#57534E] font-medium cursor-pointer">
+            Import
+            <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+          </label>
+          <button onclick="resetAllData()" title="Kosongkan Semua Data" class="text-xs px-2.5 py-1.5 rounded-md border border-red-200 hover:bg-red-50 text-red-600 font-medium">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-ivory/70 border-t border-[#E7E0D6] overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-2 py-2">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">1. Ringkasan & Event</button>
+        <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">2. Jadwal & Kalender</button>
+        <button onclick="switchTab('packages')" data-tab="packages" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">3. Paket & Prospek (Leads)</button>
+        <button onclick="switchTab('vendors')" data-tab="vendors" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">4. Direktori & Alokasi Vendor</button>
+        <button onclick="switchTab('finance')" data-tab="finance" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">5. Keuangan, Termin & Kru</button>
+        <button onclick="switchTab('operations')" data-tab="operations" class="nav-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">6. Rundown & Checklist</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: DASHBOARD & EVENTS ==================== -->
+    <section id="tab-dashboard" class="tab-section space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-surface rounded-xl p-5">
+          <p class="text-xs font-medium text-[#78716C] uppercase tracking-wider">Total Event Terdaftar</p>
+          <p id="kpiTotalEvents" class="text-2xl font-bold text-charcoal mt-1">0</p>
+          <p id="kpiLockedEvents" class="text-xs text-gold-dark mt-1">0 Locked (DP) • 0 Hold/Inquiry</p>
+        </div>
+        <div class="card-surface rounded-xl p-5">
+          <p class="text-xs font-medium text-[#78716C] uppercase tracking-wider">Total Nilai Kontrak</p>
+          <p id="kpiContractValue" class="text-2xl font-bold text-charcoal mt-1">Rp 0</p>
+          <p id="kpiCollectedValue" class="text-xs text-emerald-700 mt-1">Terbayar klien: Rp 0</p>
+        </div>
+        <div class="card-surface rounded-xl p-5">
+          <p class="text-xs font-medium text-[#78716C] uppercase tracking-wider">Dana Titipan Vendor & Kru</p>
+          <p id="kpiVendorCost" class="text-2xl font-bold text-amber-700 mt-1">Rp 0</p>
+          <p class="text-xs text-[#78716C] mt-1">Pos wajib diteruskan (Anti-Boncos)</p>
+        </div>
+        <div class="card-surface rounded-xl p-5">
+          <p class="text-xs font-medium text-[#78716C] uppercase tracking-wider">Estimasi Laba Bersih WO</p>
+          <p id="kpiNetMargin" class="text-2xl font-bold text-emerald-700 mt-1">Rp 0</p>
+          <p id="kpiMarginPercent" class="text-xs text-[#78716C] mt-1">Margin bersih: 0%</p>
+        </div>
+      </div>
+
+      <!-- Active Event Detail Banner -->
+      <div id="activeEventBanner" class="card-surface rounded-xl p-6"></div>
+
+      <!-- All Events Table -->
+      <div class="card-surface rounded-xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-[#E7E0D6] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-charcoal">Daftar Proyek Pernikahan</h2>
+            <p class="text-xs text-[#78716C]">Pilih salah satu event sebagai Proyek Aktif untuk mengelola vendor, termin, dan rundown.</p>
+          </div>
+          <button onclick="openEventModal()" class="text-xs font-semibold px-3.5 py-2 rounded-lg border border-gold text-gold-dark hover:bg-gold/10 transition">
+            + Input Event Baru
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-ivory text-[11px] uppercase tracking-wider text-[#78716C] border-b border-[#E7E0D6]">
+                <th class="py-3 px-4">Pasangan Pengantin</th>
+                <th class="py-3 px-4">Tanggal & Sesi</th>
+                <th class="py-3 px-4">Lokasi / Gedung</th>
+                <th class="py-3 px-4">Paket</th>
+                <th class="py-3 px-4">Nilai Kontrak</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody" class="divide-y divide-[#E7E0D6] text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CALENDAR & SCHEDULE ==================== -->
+    <section id="tab-calendar" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Interactive Monthly Calendar -->
+        <div class="lg:col-span-2 card-surface rounded-xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 id="calendarMonthLabel" class="font-serif text-2xl font-bold text-charcoal">Desember 2026</h2>
+              <p class="text-xs text-[#78716C]">Klik tanggal kosong untuk langsung menginput jadwal acara baru.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-lg border border-[#E7E0D6] hover:bg-ivory text-xs font-semibold">&larr; Bulan Lalu</button>
+              <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-lg border border-[#E7E0D6] hover:bg-ivory text-xs font-semibold">Bulan Depan &rarr;</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 text-xs mb-3">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Locked (DP)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Hold Sementara</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Inquiry</span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[#78716C] mb-1">
+            <div class="py-2">Min</div>
+            <div class="py-2">Sen</div>
+            <div class="py-2">Sel</div>
+            <div class="py-2">Rab</div>
+            <div class="py-2">Kam</div>
+            <div class="py-2">Jum</div>
+            <div class="py-2">Sab</div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- Quick Schedule Input -->
+        <div class="card-surface rounded-xl p-6">
+          <h3 class="font-serif text-xl font-bold text-charcoal mb-1">Kunci Tanggal Acara</h3>
+          <p class="text-xs text-[#78716C] mb-4">Input jadwal acara baru untuk mencegah bentrok tanggal.</p>
+          <form onsubmit="saveQuickEvent(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Nama Pasangan Pengantin *</label>
+              <input type="text" id="calCouple" required placeholder="Contoh: Raka & Nadya" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Tanggal Acara *</label>
+              <input type="date" id="calDate" required class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Sesi Waktu</label>
+              <select id="calSession" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm focus:outline-none focus:border-gold">
+                <option value="Akad Pagi & Resepsi Siang">Akad Pagi & Resepsi Siang</option>
+                <option value="Akad Pagi">Akad Pagi</option>
+                <option value="Resepsi Siang">Resepsi Siang</option>
+                <option value="Resepsi Malam">Resepsi Malam</option>
+                <option value="Full Day Event">Full Day Event</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Lokasi / Gedung</label>
+              <input type="text" id="calVenue" placeholder="Contoh: Gedung Dharma Wanita / Hotel" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm focus:outline-none focus:border-gold" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-[#57534E] mb-1">Nilai Kontrak (Rp)</label>
+                <input type="number" id="calBudget" min="0" placeholder="0" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#57534E] mb-1">Status Tanggal</label>
+                <select id="calStatus" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm focus:outline-none focus:border-gold">
+                  <option value="Locked">Locked (DP)</option>
+                  <option value="Hold">Hold Sementara</option>
+                  <option value="Inquiry">Inquiry</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full gold-gradient text-white font-semibold text-sm py-2.5 rounded-lg shadow-sm hover:opacity-95 transition">
+              Simpan ke Kalender
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PACKAGES & LEADS ==================== -->
+    <section id="tab-packages" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Katalog Paket WO -->
+        <div class="card-surface rounded-xl p-6 space-y-4">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-charcoal">Katalog Paket Layanan WO</h2>
+            <p class="text-xs text-[#78716C]">Buat daftar paket standar agar mudah dipilih saat membuat event baru.</p>
+          </div>
+          <form onsubmit="addPackage(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-ivory p-4 rounded-xl border border-[#E7E0D6]">
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Nama Paket *</label>
+              <input type="text" id="pkgName" required placeholder="Contoh: Serantau Royal All-In" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Harga Paket (Rp) *</label>
+              <input type="number" id="pkgPrice" required min="0" placeholder="35000000" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Kapasitas Tamu</label>
+              <input type="text" id="pkgGuests" placeholder="Contoh: 500 Pax" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Rincian Fasilitas Utama</label>
+              <input type="text" id="pkgDesc" placeholder="Dekorasi, MUA, Catering, 8 Kru WO" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full gold-gradient text-white text-xs sm:text-sm font-semibold py-2 rounded-lg">
+                + Tambah Paket ke Katalog
+              </button>
+            </div>
+          </form>
+          <div id="packagesList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Manajemen Prospek / Leads -->
+        <div class="card-surface rounded-xl p-6 space-y-4">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-charcoal">Prospek Klien Masuk (Leads)</h2>
+            <p class="text-xs text-[#78716C]">Catat calon pengantin yang bertanya dan konversi menjadi event aktif dalam satu klik.</p>
+          </div>
+          <form onsubmit="addLead(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-ivory p-4 rounded-xl border border-[#E7E0D6]">
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Nama Calon Pengantin *</label>
+              <input type="text" id="leadName" required placeholder="Contoh: Tari & Dimas" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">No. WhatsApp *</label>
+              <input type="text" id="leadPhone" required placeholder="0812xxxxxxxx" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Rencana Tanggal</label>
+              <input type="date" id="leadDate" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Paket Diminati / Catatan</label>
+              <input type="text" id="leadNote" placeholder="Tanya paket akad & resepsi" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full bg-charcoal text-white text-xs sm:text-sm font-semibold py-2 rounded-lg hover:bg-black transition">
+                + Simpan Prospek Baru
+              </button>
+            </div>
+          </form>
+          <div id="leadsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: VENDORS ==================== -->
+    <section id="tab-vendors" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Input Database Vendor -->
+        <div class="card-surface rounded-xl p-6">
+          <h2 class="font-serif text-xl font-bold text-charcoal mb-1">Tambah Master Vendor</h2>
+          <p class="text-xs text-[#78716C] mb-4">Simpan database rekanan vendor beserta rate card modal.</p>
+          <form onsubmit="addVendor(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Nama Vendor *</label>
+              <input type="text" id="vndName" required placeholder="Contoh: Laksamana Dekorasi" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Kategori *</label>
+              <select id="vndCategory" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm">
+                <option value="Gedung / Venue">Gedung / Venue</option>
+                <option value="MUA & Busana">MUA & Busana</option>
+                <option value="Dekorasi">Dekorasi</option>
+                <option value="Catering">Catering</option>
+                <option value="MC">MC</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Dokumentasi">Dokumentasi</option>
+                <option value="Suvenir & Undangan">Suvenir & Undangan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Rate Card / Harga Modal (Rp) *</label>
+              <input type="number" id="vndRate" required min="0" placeholder="10000000" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Kontak PIC / WhatsApp</label>
+              <input type="text" id="vndContact" placeholder="0812xxxxxxxx" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" class="w-full gold-gradient text-white font-semibold text-sm py-2.5 rounded-lg">
+              + Simpan ke Direktori Vendor
+            </button>
+          </form>
+        </div>
+
+        <!-- Direktori Vendor & Alokasi ke Event Aktif -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="card-surface rounded-xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-serif text-xl font-bold text-charcoal">Direktori Rekanan Vendor</h3>
+                <p class="text-xs text-[#78716C]">Klik "Tugaskan ke Event" untuk memasukkan vendor ke proyek aktif.</p>
+              </div>
+              <select id="vendorFilterCat" onchange="renderVendors()" class="rounded-lg border border-[#E7E0D6] px-3 py-1.5 text-xs font-medium">
+                <option value="ALL">Semua Kategori</option>
+                <option value="Gedung / Venue">Gedung / Venue</option>
+                <option value="MUA & Busana">MUA & Busana</option>
+                <option value="Dekorasi">Dekorasi</option>
+                <option value="Catering">Catering</option>
+                <option value="MC">MC</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Dokumentasi">Dokumentasi</option>
+                <option value="Suvenir & Undangan">Suvenir & Undangan</option>
+              </select>
+            </div>
+            <div id="vendorsDirectoryList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="card-surface rounded-xl p-6">
+            <h3 class="font-serif text-xl font-bold text-charcoal mb-1">Alokasi Vendor pada Proyek Aktif</h3>
+            <p id="assignedVendorSubtitle" class="text-xs text-[#78716C] mb-4">Pilih proyek aktif terlebih dahulu untuk mengelola vendor acara.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-ivory text-[11px] uppercase text-[#78716C] border-b border-[#E7E0D6]">
+                    <th class="py-2.5 px-3">Kategori</th>
+                    <th class="py-2.5 px-3">Nama Vendor</th>
+                    <th class="py-2.5 px-3">Biaya Modal</th>
+                    <th class="py-2.5 px-3">Status Pembayaran</th>
+                    <th class="py-2.5 px-3 text-right">Hapus</th>
+                  </tr>
+                </thead>
+                <tbody id="assignedVendorsBody" class="divide-y divide-[#E7E0D6]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: FINANCE & CREW FEE ==================== -->
+    <section id="tab-finance" class="tab-section hidden space-y-6">
+      <div id="financeNoEventAlert" class="hidden bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl text-xs font-medium">
+        Pilih atau buat satu Proyek Aktif di menu atas terlebih dahulu untuk mencatat termin pembayaran dan honor kru.
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pencatat Termin Pembayaran Klien -->
+        <div class="card-surface rounded-xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-serif text-xl font-bold text-charcoal">Termin Pembayaran Klien</h2>
+              <p class="text-xs text-[#78716C]">Catat Booking Fee, DP 1, DP 2, hingga Pelunasan.</p>
+            </div>
+            <button onclick="openInvoiceModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-gold text-gold-dark hover:bg-gold/10">
+              Cetak Invoice
+            </button>
+          </div>
+
+          <form onsubmit="addPayment(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-ivory p-4 rounded-xl border border-[#E7E0D6]">
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Nama Termin *</label>
+              <select id="payTerm" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm">
+                <option value="Booking Fee (Lock Tanggal)">Booking Fee (Lock Tanggal)</option>
+                <option value="Termin 1 (DP 30%)">Termin 1 (DP 30%)</option>
+                <option value="Termin 2 (DP 50%)">Termin 2 (DP 50%)</option>
+                <option value="Pelunasan (H-14)">Pelunasan (H-14)</option>
+                <option value="Add-On Tambahan">Add-On Tambahan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Nominal (Rp) *</label>
+              <input type="number" id="payAmount" required min="0" placeholder="5000000" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Tanggal Bayar / Jatuh Tempo</label>
+              <input type="date" id="payDate" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Status</label>
+              <select id="payStatus" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm">
+                <option value="Lunas">Lunas</option>
+                <option value="Belum Bayar">Belum Bayar (Tagihan)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full gold-gradient text-white text-xs sm:text-sm font-semibold py-2 rounded-lg">
+                + Catat Termin Pembayaran
+              </button>
+            </div>
+          </form>
+
+          <div id="paymentsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Kalkulator Bagi Hasil Kru Lapangan -->
+        <div class="card-surface rounded-xl p-6 space-y-4">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-charcoal">Bagi Hasil & Honor Kru Lapangan</h2>
+            <p class="text-xs text-[#78716C]">Hitung pembagian fee tim WO per acara secara transparan.</p>
+          </div>
+
+          <form onsubmit="addCrewFee(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-ivory p-4 rounded-xl border border-[#E7E0D6]">
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Nama Kru *</label>
+              <input type="text" id="crewName" required placeholder="Nama anggota tim" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Peran / Jobdesk</label>
+              <select id="crewRole" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm">
+                <option value="Project Leader">Project Leader</option>
+                <option value="Stage Manager">Stage Manager</option>
+                <option value="LO Pengantin">LO Pengantin</option>
+                <option value="LO Keluarga & VIP">LO Keluarga & VIP</option>
+                <option value="Runner / Logistik">Runner / Logistik</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#57534E] mb-1">Honor (Rp) *</label>
+              <input type="number" id="crewAmount" required min="0" placeholder="500000" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div class="sm:col-span-3">
+              <button type="submit" class="w-full bg-charcoal text-white text-xs sm:text-sm font-semibold py-2 rounded-lg">
+                + Tambah Honor Kru
+              </button>
+            </div>
+          </form>
+
+          <div id="crewList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: OPERATIONS (RUNDOWN & CHECKLIST) ==================== -->
+    <section id="tab-operations" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Checklist Pranikah -->
+        <div class="card-surface rounded-xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-serif text-xl font-bold text-charcoal">Checklist Pranikah</h2>
+              <p class="text-xs text-[#78716C]">Progres kesiapan acara aktif.</p>
+            </div>
+            <span id="checklistProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-gold/15 text-gold-dark">0%</span>
+          </div>
+
+          <form onsubmit="addChecklist(event)" class="space-y-2.5 bg-ivory p-3.5 rounded-xl border border-[#E7E0D6]">
+            <input type="text" id="chkTask" required placeholder="Contoh: Technical Meeting dengan Gedung & Catering" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-2 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="chkOwner" class="rounded-lg border border-[#E7E0D6] bg-white px-2.5 py-1.5 text-xs">
+                <option value="Tim WO">PIC: Tim WO</option>
+                <option value="Pengantin">PIC: Pengantin</option>
+                <option value="Vendor">PIC: Vendor</option>
+              </select>
+              <button type="submit" class="gold-gradient text-white text-xs font-semibold py-1.5 rounded-lg">
+                + Tambah Tugas
+              </button>
+            </div>
+          </form>
+
+          <div id="checklistItems" class="space-y-2"></div>
+        </div>
+
+        <!-- Live Rundown Hari-H -->
+        <div class="lg:col-span-2 card-surface rounded-xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-xl font-bold text-charcoal">Susunan Acara (Rundown Hari-H)</h2>
+              <p class="text-xs text-[#78716C]">Otomatis diurutkan berdasarkan jam mulai.</p>
+            </div>
+            <button onclick="window.print()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#E7E0D6] hover:bg-ivory">
+              Cetak Rundown
+            </button>
+          </div>
+
+          <form onsubmit="addRundown(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-ivory p-4 rounded-xl border border-[#E7E0D6]">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-[#57534E] mb-1">Mulai *</label>
+              <input type="time" id="runStart" required class="w-full rounded-lg border border-[#E7E0D6] bg-white px-2.5 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-[#57534E] mb-1">Selesai</label>
+              <input type="time" id="runEnd" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-2.5 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-semibold text-[#57534E] mb-1">Kegiatan / Sesi Acara *</label>
+              <input type="text" id="runActivity" required placeholder="Contoh: Prosesi Akad Nikah & Sungkeman" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-semibold text-[#57534E] mb-1">PIC Lapangan</label>
+              <input type="text" id="runPic" placeholder="Stage Manager / MC" class="w-full rounded-lg border border-[#E7E0D6] bg-white px-3 py-1.5 text-sm" />
+            </div>
+            <div class="sm:col-span-12">
+              <button type="submit" class="w-full gold-gradient text-white text-xs sm:text-sm font-semibold py-2 rounded-lg">
+                + Tambah Sesi ke Rundown
+              </button>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-ivory text-[11px] uppercase text-[#78716C] border-b border-[#E7E0D6]">
+                  <th class="py-2.5 px-3 w-32">Waktu</th>
+                  <th class="py-2.5 px-3">Agenda Kegiatan</th>
+                  <th class="py-2.5 px-3">PIC</th>
+                  <th class="py-2.5 px-3 text-right no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="rundownTableBody" class="divide-y divide-[#E7E0D6]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: BUAT / EDIT EVENT BARU -->
+  <div id="eventModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-[#E7E0D6]">
+      <div class="flex items-center justify-between border-b border-[#E7E0D6] pb-3 mb-4">
+        <h3 class="font-serif text-2xl font-bold text-charcoal">Input Proyek Pernikahan Baru</h3>
+        <button onclick="closeEventModal()" class="text-[#78716C] hover:text-charcoal text-lg font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveNewEvent(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-[#57534E] mb-1">Nama Pasangan Pengantin *</label>
+          <input type="text" id="evtCouple" required placeholder="Contoh: Raka & Nadya" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#57534E] mb-1">Tanggal Acara *</label>
+            <input type="date" id="evtDate" required class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#57534E] mb-1">Sesi Acara</label>
+            <select id="evtSession" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm">
+              <option value="Akad Pagi & Resepsi Siang">Akad Pagi & Resepsi Siang</option>
+              <option value="Akad Pagi">Akad Pagi</option>
+              <option value="Resepsi Siang">Resepsi Siang</option>
+              <option value="Resepsi Malam">Resepsi Malam</option>
+              <option value="Full Day Event">Full Day Event</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#57534E] mb-1">Lokasi / Gedung Acara</label>
+          <input type="text" id="evtVenue" placeholder="Nama gedung / hotel / kediaman" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#57534E] mb-1">Pilih Paket (Opsional)</label>
+            <select id="evtPackageSelect" onchange="applyPackageToEventForm()" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm">
+              <option value="">-- Custom / Paket Mandiri --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#57534E] mb-1">Nilai Total Kontrak (Rp) *</label>
+            <input type="number" id="evtContract" required min="0" placeholder="0" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#57534E] mb-1">Estimasi Jumlah Tamu</label>
+            <input type="number" id="evtGuests" min="0" placeholder="500" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#57534E] mb-1">Status Booking</label>
+            <select id="evtStatus" class="w-full rounded-lg border border-[#E7E0D6] px-3 py-2 text-sm">
+              <option value="Locked">Locked (Sudah DP)</option>
+              <option value="Hold">Hold Sementara</option>
+              <option value="Inquiry">Inquiry</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeEventModal()" class="px-4 py-2 rounded-lg border border-[#E7E0D6] text-xs font-semibold text-[#57534E]">Batal</button>
+          <button type="submit" class="gold-gradient text-white px-5 py-2 rounded-lg text-xs font-semibold shadow-sm">Simpan Proyek</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: INVOICE DIGITAL -->
+  <div id="invoiceModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-8 shadow-xl border border-[#E7E0D6]">
+      <div class="flex items-start justify-between border-b border-[#E7E0D6] pb-4 mb-6">
+        <div>
+          <h2 class="font-serif text-3xl font-bold gold-text">SERANTAU WEDDING</h2>
+          <p class="text-xs text-[#78716C] mt-1">Invoice & Rekapitulasi Pembayaran Resmi</p>
+        </div>
+        <div class="text-right text-xs text-[#57534E]">
+          <p id="invNumber" class="font-bold text-charcoal">INV-001</p>
+          <p id="invDatePrint"></p>
+        </div>
+      </div>
+      <div id="invoiceContent" class="space-y-4 text-sm"></div>
+      <div class="mt-6 pt-4 border-t border-[#E7E0D6] flex justify-end gap-2 no-print">
+        <button onclick="closeInvoiceModal()" class="px-4 py-2 rounded-lg border border-[#E7E0D6] text-xs font-semibold">Tutup</button>
+        <button onclick="window.print()" class="gold-gradient text-white px-5 py-2 rounded-lg text-xs font-semibold">Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE KOSONGAN (ZERO DUMMY DATA) ====================
+    const STORAGE_KEY = 'serantau_wo_saas_blank_v1';
+
+    const defaultState = {
+      activeEventId: '',
+      currentTab: 'dashboard',
+      calYear: 2026,
+      calMonth: 11, // 0-indexed: 11 = Desember 2026
+      events: [],
+      packages: [],
+      leads: [],
+      vendors: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(raw) };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function getActiveEvent() {
+      return state.events.find(e => e.id === state.activeEventId) || null;
+    }
+
+    // ==================== NAVIGATION & MODALS ====================
+    function switchTab(tabName) {
+      state.currentTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('gold-gradient', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-[#57534E]', 'hover:bg-white');
+        } else {
+          btn.classList.remove('gold-gradient', 'text-white', 'shadow-sm');
+          btn.classList.add('text-[#57534E]', 'hover:bg-white');
+        }
+      });
+    }
+
+    function openEventModal(prefillDate = '') {
+      const select = document.getElementById('evtPackageSelect');
+      select.innerHTML = '<option value="">-- Custom / Paket Mandiri --</option>' +
+        state.packages.map(p => `<option value="${p.id}">${p.name} (${formatRupiah(p.price)})</option>`).join('');
+      if (prefillDate) document.getElementById('evtDate').value = prefillDate;
+      document.getElementById('eventModal').classList.remove('hidden');
+      document.getElementById('eventModal').classList.add('flex');
+    }
+
+    function closeEventModal() {
+      document.getElementById('eventModal').classList.add('hidden');
+      document.getElementById('eventModal').classList.remove('flex');
+    }
+
+    function applyPackageToEventForm() {
+      const pkgId = document.getElementById('evtPackageSelect').value;
+      const pkg = state.packages.find(p => p.id === pkgId);
+      if (pkg) {
+        document.getElementById('evtContract').value = pkg.price;
+      }
+    }
+
+    function setActiveEvent(id) {
+      state.activeEventId = id;
+      saveState();
+    }
+
+    // ==================== CRUD: EVENTS ====================
+    function saveNewEvent(e) {
+      e.preventDefault();
+      const pkgId = document.getElementById('evtPackageSelect').value;
+      const pkg = state.packages.find(p => p.id === pkgId);
+
+      const newEvt = {
+        id: 'evt_' + Date.now(),
+        couple: document.getElementById('evtCouple').value.trim(),
+        date: document.getElementById('evtDate').value,
+        session: document.getElementById('evtSession').value,
+        venue: document.getElementById('evtVenue').value.trim() || 'Belum ditentukan',
+        packageName: pkg ? pkg.name : 'Custom Package',
+        contractValue: Number(document.getElementById('evtContract').value) || 0,
+        guests: Number(document.getElementById('evtGuests').value) || 0,
+        status: document.getElementById('evtStatus').value,
+        assignedVendors: [],
+        payments: [],
+        crew: [],
+        checklist: [],
+        rundown: []
+      };
+
+      state.events.push(newEvt);
+      state.activeEventId = newEvt.id;
+      e.target.reset();
+      closeEventModal();
+      saveState();
+    }
+
+    function saveQuickEvent(e) {
+      e.preventDefault();
+      const newEvt = {
+        id: 'evt_' + Date.now(),
+        couple: document.getElementById('calCouple').value.trim(),
+        date: document.getElementById('calDate').value,
+        session: document.getElementById('calSession').value,
+        venue: document.getElementById('calVenue').value.trim() || 'Belum ditentukan',
+        packageName: 'Custom Package',
+        contractValue: Number(document.getElementById('calBudget').value) || 0,
+        guests: 0,
+        status: document.getElementById('calStatus').value,
+        assignedVendors: [],
+        payments: [],
+        crew: [],
+        checklist: [],
+        rundown: []
+      };
+      state.events.push(newEvt);
+      state.activeEventId = newEvt.id;
+      e.target.reset();
+      saveState();
+    }
+
+    function deleteEvent(id) {
+      if (!confirm('Hapus data event ini beserta seluruh catatan vendor dan keuangannya?')) return;
+      state.events = state.events.filter(e => e.id !== id);
+      if (state.activeEventId === id) {
+        state.activeEventId = state.events.length ? state.events[0].id : '';
+      }
+      saveState();
+    }
+
+    // ==================== CRUD: PACKAGES & LEADS ====================
+    function addPackage(e) {
+      e.preventDefault();
+      state.packages.push({
+        id: 'pkg_' + Date.now(),
+        name: document.getElementById('pkgName').value.trim(),
+        price: Number(document.getElementById('pkgPrice').value) || 0,
+        guests: document.getElementById('pkgGuests').value.trim() || '-',
+        desc: document.getElementById('pkgDesc').value.trim() || '-'
+      });
+      e.target.reset();
+      saveState();
+    }
+
+    function deletePackage(id) {
+      state.packages = state.packages.filter(p => p.id !== id);
+      saveState();
+    }
+
+    function addLead(e) {
+      e.preventDefault();
+      state.leads.push({
+        id: 'lead_' + Date.now(),
+        name: document.getElementById('leadName').value.trim(),
+        phone: document.getElementById('leadPhone').value.trim(),
+        date: document.getElementById('leadDate').value || '',
+        note: document.getElementById('leadNote').value.trim() || '-'
+      });
+      e.target.reset();
+      saveState();
+    }
+
+    function convertLeadToEvent(id) {
+      const lead = state.leads.find(l => l.id === id);
+      if (!lead) return;
+      const newEvt = {
+        id: 'evt_' + Date.now(),
+        couple: lead.name,
+        date: lead.date || new Date().toISOString().slice(0, 10),
+        session: 'Akad Pagi & Resepsi Siang',
+        venue: 'Belum ditentukan',
+        packageName: lead.note,
+        contractValue: 0,
+        guests: 0,
+        status: 'Hold',
+        assignedVendors: [],
+        payments: [],
+        crew: [],
+        checklist: [],
+        rundown: []
+      };
+      state.events.push(newEvt);
+      state.activeEventId = newEvt.id;
+      state.leads = state.leads.filter(l => l.id !== id);
+      saveState();
+      switchTab('dashboard');
+    }
+
+    function deleteLead(id) {
+      state.leads = state.leads.filter(l => l.id !== id);
+      saveState();
+    }
+
+    // ==================== CRUD: VENDORS ====================
+    function addVendor(e) {
+      e.preventDefault();
+      state.vendors.push({
+        id: 'vnd_' + Date.now(),
+        name: document.getElementById('vndName').value.trim(),
+        category: document.getElementById('vndCategory').value,
+        rate: Number(document.getElementById('vndRate').value) || 0,
+        contact: document.getElementById('vndContact').value.trim() || '-'
+      });
+      e.target.reset();
+      saveState();
+    }
+
+    function deleteVendor(id) {
+      state.vendors = state.vendors.filter(v => v.id !== id);
+      saveState();
+    }
+
+    function assignVendorToActiveEvent(vendorId) {
+      const evt = getActiveEvent();
+      if (!evt) {
+        alert('Buat atau pilih Proyek Aktif di menu atas terlebih dahulu.');
+        return;
+      }
+      const vnd = state.vendors.find(v => v.id === vendorId);
+      if (!vnd) return;
+      evt.assignedVendors.push({
+        assignId: 'asg_' + Date.now(),
+        vendorId: vnd.id,
+        name: vnd.name,
+        category: vnd.category,
+        cost: vnd.rate,
+        payStatus: 'Belum DP'
+      });
+      saveState();
+    }
+
+    function updateAssignedVendorStatus(assignId, status) {
+      const evt = getActiveEvent();
+      if (!evt) return;
+      const item = evt.assignedVendors.find(a => a.assignId === assignId);
+      if (item) item.payStatus = status;
+      saveState();
+    }
+
+    function removeAssignedVendor(assignId) {
+      const evt = getActiveEvent();
+      if (!evt) return;
+      evt.assignedVendors = evt.assignedVendors.filter(a => a.assignId !== assignId);
+      saveState();
+    }
+
+    // ==================== CRUD: FINANCE & CREW ====================
+    function addPayment(e) {
+      e.preventDefault();
+      const evt = getActiveEvent();
+      if (!evt) {
+        alert('Pilih Proyek Aktif terlebih dahulu.');
+        return;
+      }
+      evt.payments.push({
+        id: 'pay_' + Date.now(),
+        term: document.getElementById('payTerm').value,
+        amount: Number(document.getElementById('payAmount').value) || 0,
+        date: document.getElementById('payDate').value || new Date().toISOString().slice(0, 10),
+        status: document.getElementById('payStatus').value
+      });
+      e.target.reset();
+      saveState();
+    }
+
+    function togglePaymentStatus(payId) {
+      const evt = getActiveEvent();
+      if (!evt) return;
+      const p = evt.payments.find(item => item.id === payId);
+      if (p) p.status = p.status === 'Lunas' ? 'Belum Bayar' : 'Lunas';
+      saveState();
+    }
+
+    function deletePayment(payId) {
+      const evt = getActiveEvent();
+      if (!evt) return;
+      evt.payments = evt.payments.filter(p => p.id !== payId);
+      saveState();
+    }
+
+    function addCrewFee(e) {
+      e.preventDefault();
+      const evt = getActiveEvent();
+      if (!evt) {
+        alert('Pilih Proyek Aktif terlebih dahulu.');
+        return;
+      }
+      evt.crew.push({
+        id: 'crw_' + Date.now(),
+        name: document.getElementById('crewName').value.trim(),
+        role: document.getElementById('crewRole').value,
+        fee: Number(document.getElementById('crewAmount').value) || 0
+      });
+      e.target.reset();
+      saveState();
+    }
+
+    function deleteCrewFee(crewId) {
+      const evt = getActiveEvent();
+      if (!evt) return;
+      evt.crew = evt.crew.filter(c => c.id !== crewId);
+      saveState();
+    }
+
+    function openInvoiceModal() {
+      const evt = getActiveEvent();
+      if (!evt) {
+        alert('Pilih Proyek Aktif terlebih dahulu untuk mencetak invoice.');
+        return;
+      }
+      const paidTotal = evt.payments.filter(p => p.status === 'Lunas').reduce((s, p) => s + p.amount, 0);
+      const remaining = Math.max(0, evt.contractValue - paidTotal);
+
+      document.getElementById('invNumber').textContent = 'INV/' + evt.id.slice(-5).toUpperCase();
+      document.getElementById('invDatePrint').textContent = 'Tanggal Cetak: ' + new Date().toLocaleDateString('id-ID');
+      document.getElementById('invoiceContent').innerHTML = `
+        <div class="grid grid-cols-2 gap-4 bg-ivory p-4 rounded-xl border border-[#E7E0D6]">
+          <div>
+            <p class="text-xs text-[#78716C]">Ditujukan Kepada:</p>
+            <p class="font-bold text-charcoal text-base">${evt.couple}</p>
+            <p class="text-xs text-[#57534E]">Lokasi: ${evt.venue}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-[#78716C]">Jadwal Acara:</p>
+            <p class="font-semibold text-charcoal">${evt.date}</p>
+            <p class="text-xs text-[#57534E]">${evt.session}</p>
+          </div>
+        </div>
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[#E7E0D6] text-[#78716C]">
+              <th class="py-2">Keterangan Termin</th>
+              <th class="py-2">Tanggal</th>
+              <th class="py-2">Status</th>
+              <th class="py-2 text-right">Nominal</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E7E0D6]">
+            ${evt.payments.length ? evt.payments.map(p => `
+              <tr>
+                <td class="py-2 font-medium">${p.term}</td>
+                <td class="py-2">${p.date}</td>
+                <td class="py-2">${p.status}</td>
+                <td class="py-2 text-right font-semibold">${formatRupiah(p.amount)}</td>
+              </tr>
+            `).join('') : '<tr><td colspan="4" class="py-3 text-center text-[#78716C]">Belum ada rincian termin dicatat.</td></tr>'}
+          </tbody>
+        </table>
+        <div class="border-t border-[#E7E0D6] pt-3 space-y-1 text-right">
+          <p class="text-xs text-[#57534E]">Total Nilai Kontrak: <span class="font-bold text-charcoal">${formatRupiah(evt.contractValue)}</span></p>
+          <p class="text-xs text-emerald-700">Total Sudah Dibayar: <span class="font-bold">${formatRupiah(paidTotal)}</span></p>
+          <p class="text-sm font-bold text-charcoal">Sisa Tagihan Pelunasan: <span class="text-gold-dark">${formatRupiah(remaining)}</span></p>
+        </div>
+      `;
+      document.getElementById('invoiceModal').classList.remove('hidden');
+      document.getElementById('invoiceModal').classList.add('flex');
+    }
+
+    function closeInvoiceModal() {
+      document.getElementById('invoiceModal').classList.add('hidden');
+      document.getElementById('invoiceModal').classList.remove('flex');
+    }
+
+    // ==================== CRUD: OPERATIONS (CHECKLIST & RUNDOWN) ====================
+    function addChecklist(e) {
+      e.preventDefault();
+      const evt = getActiveEvent();
+      if (!evt) {
+        alert('Pilih Proyek Aktif terlebih dahulu.');
+        return;
+      }
+      evt.checklist.push({
+        id: 'chk_' + Date.now(),
+        task: document.getElementById('chkTask').value.trim(),
+        owner: document.getElementById('chkOwner').value,
+        done: false
+      });
+      e.target.reset();
+      saveState();
+    }
+
+    function toggleChecklist(chkId) {
+      const evt = getActiveEvent();
+      if (!evt) return;
+      const item = evt.checklist.find(c => c.id === chkId);
+      if (item) item.done = !item.done;
+      saveState();
+    }
+
+    function deleteChecklist(chkId) {
+      const evt = getActiveEvent();
+      if (!evt) return;
+      evt.checklist = evt.checklist.filter(c => c.id !== chkId);
+      saveState();
+    }
+
+    function addRundown(e) {
+      e.preventDefault();
+      const evt = getActiveEvent();
+      if (!evt) {
+        alert('Pilih Proyek Aktif terlebih dahulu.');
+        return;
+      }
+      evt.rundown.push({
+        id: 'run_' + Date.now(),
+        start: document.getElementById('runStart').value,
+        end: document.getElementById('runEnd').value || '',
+        activity: document.getElementById('runActivity').value.trim(),
+        pic: document.getElementById('runPic').value.trim() || 'Tim WO'
+      });
+      evt.rundown.sort((a, b) => a.start.localeCompare(b.start));
+      e.target.reset();
+      saveState();
+    }
+
+    function deleteRundown(runId) {
+      const evt = getActiveEvent();
+      if (!evt) return;
+      evt.rundown = evt.rundown.filter(r => r.id !== runId);
+      saveState();
+    }
+
+    // ==================== CALENDAR LOGIC ====================
+    function changeMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth > 11) {
+        state.calMonth = 0;
+        state.calYear++;
+      } else if (state.calMonth < 0) {
+        state.calMonth = 11;
+        state.calYear--;
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      document.getElementById('calendarMonthLabel').textContent = `${months[state.calMonth]} ${state.calYear}`;
+
+      const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const grid = document.getElementById('calendarGrid');
+      let html = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="h-20 rounded-lg bg-ivory/40 border border-transparent"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(state.calMonth + 1).padStart(2, '0');
+        const dd = String(d).padStart(2, '0');
+        const dateStr = `${state.calYear}-${mm}-${dd}`;
+        const dayEvents = state.events.filter(ev => ev.date === dateStr);
+
+        html += `
+          <div onclick="openEventModal('${dateStr}')" class="h-20 p-1.5 rounded-lg border border-[#E7E0D6] bg-white hover:border-gold cursor-pointer transition flex flex-col justify-between overflow-hidden">
+            <span class="text-xs font-semibold text-charcoal">${d}</span>
+            <div class="space-y-0.5 overflow-y-auto">
+              ${dayEvents.map(ev => {
+                const badgeColor = ev.status === 'Locked' ? 'bg-emerald-600 text-white' : ev.status === 'Hold' ? 'bg-amber-500 text-white' : 'bg-sky-500 text-white';
+                return `<div class="text-[10px] px-1.5 py-0.5 rounded truncate font-medium ${badgeColor}">${ev.couple}</div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    // ==================== BACKUP, IMPORT & RESET ====================
+    function exportData() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = `serantau_wo_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+          saveState();
+          alert('Data berhasil dipulihkan!');
+        } catch (err) {
+          alert('Format file JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (!confirm('Kosongkan seluruh data dan kembalikan dashboard ke kondisi awal?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(defaultState));
+      renderAll();
+    }
+
+    // ==================== MASTER RENDER ====================
+    function renderAll() {
+      // 1. Active Event Selector
+      const sel = document.getElementById('activeEventSelect');
+      if (!state.events.length) {
+        sel.innerHTML = '<option value="">-- Belum Ada Event --</option>';
+      } else {
+        sel.innerHTML = state.events.map(ev => `<option value="${ev.id}" ${ev.id === state.activeEventId ? 'selected' : ''}>${ev.couple} (${ev.date})</option>`).join('');
+      }
+
+      // 2. KPI Summary
+      const totalEvents = state.events.length;
+      const lockedEvents = state.events.filter(e => e.status === 'Locked').length;
+      const totalContract = state.events.reduce((s, e) => s + e.contractValue, 0);
+      const totalPaid = state.events.reduce((s, e) => s + e.payments.filter(p => p.status === 'Lunas').reduce((ps, p) => ps + p.amount, 0), 0);
+      const totalVendor = state.events.reduce((s, e) => s + e.assignedVendors.reduce((vs, v) => vs + v.cost, 0), 0);
+      const totalCrew = state.events.reduce((s, e) => s + e.crew.reduce((cs, c) => cs + c.fee, 0), 0);
+      const totalOutflow = totalVendor + totalCrew;
+      const netMargin = totalContract - totalOutflow;
+      const marginPct = totalContract > 0 ? Math.round((netMargin / totalContract) * 100) : 0;
+
+      document.getElementById('kpiTotalEvents').textContent = totalEvents;
+      document.getElementById('kpiLockedEvents').textContent = `${lockedEvents} Locked (DP) • ${totalEvents - lockedEvents} Hold/Inquiry`;
+      document.getElementById('kpiContractValue').textContent = formatRupiah(totalContract);
+      document.getElementById('kpiCollectedValue').textContent = `Terbayar klien: ${formatRupiah(totalPaid)}`;
+      document.getElementById('kpiVendorCost').textContent = formatRupiah(totalOutflow);
+      document.getElementById('kpiNetMargin').textContent = formatRupiah(netMargin);
+      document.getElementById('kpiMarginPercent').textContent = `Margin bersih: ${marginPct}%`;
+
+      // 3. Active Event Banner
+      const activeEvt = getActiveEvent();
+      const banner = document.getElementById('activeEventBanner');
+      if (!activeEvt) {
+        banner.innerHTML = `
+          <div class="text-center py-6 space-y-2">
+            <p class="font-serif text-xl font-bold text-charcoal">Dashboard Siap Digunakan (Kosong)</p>
+            <p class="text-xs text-[#78716C] max-w-md mx-auto">Mulai dengan mengklik tombol <strong>+ Buat Event Baru</strong> di kanan atas, atau isi Katalog Paket dan Direktori Vendor terlebih dahulu.</p>
+          </div>
+        `;
+      } else {
+        const evtPaid = activeEvt.payments.filter(p => p.status === 'Lunas').reduce((s, p) => s + p.amount, 0);
+        const evtVendor = activeEvt.assignedVendors.reduce((s, v) => s + v.cost, 0);
+        const evtCrew = activeEvt.crew.reduce((s, c) => s + c.fee, 0);
+        const evtNet = activeEvt.contractValue - evtVendor - evtCrew;
+        banner.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark">Proyek Aktif</span>
+              <h2 class="font-serif text-2xl font-bold text-charcoal mt-1">${activeEvt.couple}</h2>
+              <p class="text-xs text-[#57534E]">${activeEvt.date} • ${activeEvt.session} • ${activeEvt.venue}</p>
+            </div>
+            <div class="grid grid-cols-3 gap-4 text-right">
+              <div>
+                <p class="text-[11px] text-[#78716C]">Kontrak / Terbayar</p>
+                <p class="text-sm font-bold text-charcoal">${formatRupiah(activeEvt.contractValue)}</p>
+                <p class="text-[11px] text-emerald-700">Masuk: ${formatRupiah(evtPaid)}</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[#78716C]">Modal Vendor & Kru</p>
+                <p class="text-sm font-bold text-amber-700">${formatRupiah(evtVendor + evtCrew)}</p>
+                <p class="text-[11px] text-[#78716C]">${activeEvt.assignedVendors.length} Vendor • ${activeEvt.crew.length} Kru</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-[#78716C]">Laba Bersih Event</p>
+                <p class="text-sm font-bold text-emerald-700">${formatRupiah(evtNet)}</p>
+                <p class="text-[11px] text-[#78716C]">Status: ${activeEvt.status}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 4. Events Table
+      const evtTbody = document.getElementById('eventsTableBody');
+      if (!state.events.length) {
+        evtTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-[#78716C]">Belum ada proyek pernikahan yang diinput.</td></tr>`;
+      } else {
+        evtTbody.innerHTML = state.events.map(ev => {
+          const isSelected = ev.id === state.activeEventId;
+          const badge = ev.status === 'Locked' ? 'bg-emerald-100 text-emerald-800' : ev.status === 'Hold' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800';
+          return `
+            <tr class="${isSelected ? 'bg-gold/5' : 'hover:bg-ivory/60'}">
+              <td class="py-3 px-4 font-semibold text-charcoal">${ev.couple}</td>
+              <td class="py-3 px-4 text-xs text-[#57534E]">${ev.date}<br><span class="text-[11px] text-[#78716C]">${ev.session}</span></td>
+              <td class="py-3 px-4 text-xs">${ev.venue}</td>
+              <td class="py-3 px-4 text-xs">${ev.packageName}</td>
+              <td class="py-3 px-4 font-semibold text-xs">${formatRupiah(ev.contractValue)}</td>
+              <td class="py-3 px-4"><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badge}">${ev.status}</span></td>
+              <td class="py-3 px-4 text-right space-x-2">
+                <button onclick="setActiveEvent('${ev.id}')" class="text-xs font-semibold text-gold-dark hover:underline">${isSelected ? 'Aktif' : 'Pilih'}</button>
+                <button onclick="deleteEvent('${ev.id}')" class="text-xs text-red-600 hover:underline">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 5. Calendar
+      renderCalendar();
+
+      // 6. Packages & Leads
+      const pkgList = document.getElementById('packagesList');
+      pkgList.innerHTML = state.packages.length ? state.packages.map(p => `
+        <div class="p-3.5 rounded-xl border border-[#E7E0D6] flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-charcoal">${p.name} <span class="text-gold-dark ml-1">(${formatRupiah(p.price)})</span></p>
+            <p class="text-xs text-[#78716C]">Kapasitas: ${p.guests} • ${p.desc}</p>
+          </div>
+          <button onclick="deletePackage('${p.id}')" class="text-xs text-red-600 hover:underline shrink-0">Hapus</button>
+        </div>
+      `).join('') : '<p class="text-xs text-center text-[#78716C] py-4">Belum ada paket layanan di katalog.</p>';
+
+      const leadsList = document.getElementById('leadsList');
+      leadsList.innerHTML = state.leads.length ? state.leads.map(l => `
+        <div class="p-3.5 rounded-xl border border-[#E7E0D6] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-sm text-charcoal">${l.name} <span class="text-xs font-normal text-[#78716C]">(${l.phone})</span></p>
+            <p class="text-xs text-[#57534E]">Rencana: ${l.date || 'Fleksibel'} • ${l.note}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="convertLeadToEvent('${l.id}')" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Jadikan Event</button>
+            <button onclick="deleteLead('${l.id}')" class="text-xs text-red-600 hover:underline">Hapus</button>
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs text-center text-[#78716C] py-4">Belum ada prospek klien masuk.</p>';
+
+      // 7. Vendors
+      renderVendors();
+
+      // 8. Finance & Crew
+      document.getElementById('financeNoEventAlert').classList.toggle('hidden', !!activeEvt);
+      const payList = document.getElementById('paymentsList');
+      const crewList = document.getElementById('crewList');
+
+      if (!activeEvt) {
+        payList.innerHTML = '<p class="text-xs text-center text-[#78716C] py-4">Pilih proyek aktif untuk melihat termin pembayaran.</p>';
+        crewList.innerHTML = '<p class="text-xs text-center text-[#78716C] py-4">Pilih proyek aktif untuk mengatur honor kru.</p>';
+      } else {
+        payList.innerHTML = activeEvt.payments.length ? activeEvt.payments.map(p => `
+          <div class="p-3 rounded-xl border border-[#E7E0D6] flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold text-charcoal">${p.term}</p>
+              <p class="text-xs text-[#78716C]">${p.date} • <span class="font-bold text-charcoal">${formatRupiah(p.amount)}</span></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="togglePaymentStatus('${p.id}')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${p.status === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.status}</button>
+              <button onclick="deletePayment('${p.id}')" class="text-xs text-red-600 hover:underline">Hapus</button>
+            </div>
+          </div>
+        `).join('') : '<p class="text-xs text-center text-[#78716C] py-4">Belum ada termin pembayaran dicatat.</p>';
+
+        crewList.innerHTML = activeEvt.crew.length ? activeEvt.crew.map(c => `
+          <div class="p-3 rounded-xl border border-[#E7E0D6] flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold text-charcoal">${c.name}</p>
+              <p class="text-xs text-[#78716C]">${c.role} • <span class="font-bold text-charcoal">${formatRupiah(c.fee)}</span></p>
+            </div>
+            <button onclick="deleteCrewFee('${c.id}')" class="text-xs text-red-600 hover:underline">Hapus</button>
+          </div>
+        `).join('') : '<p class="text-xs text-center text-[#78716C] py-4">Belum ada pembagian honor kru.</p>';
+      }
+
+      // 9. Operations (Checklist & Rundown)
+      const chkContainer = document.getElementById('checklistItems');
+      const runTbody = document.getElementById('rundownTableBody');
+      if (!activeEvt) {
+        document.getElementById('checklistProgressBadge').textContent = '0%';
+        chkContainer.innerHTML = '<p class="text-xs text-center text-[#78716C] py-4">Pilih proyek aktif terlebih dahulu.</p>';
+        runTbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-xs text-[#78716C]">Pilih proyek aktif terlebih dahulu.</td></tr>';
+      } else {
+        const doneCount = activeEvt.checklist.filter(c => c.done).length;
+        const pct = activeEvt.checklist.length ? Math.round((doneCount / activeEvt.checklist.length) * 100) : 0;
+        document.getElementById('checklistProgressBadge').textContent = pct + '%';
+
+        chkContainer.innerHTML = activeEvt.checklist.length ? activeEvt.checklist.map(c => `
+          <div class="p-2.5 rounded-lg border border-[#E7E0D6] flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2.5 cursor-pointer text-xs">
+              <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleChecklist('${c.id}')" class="rounded text-gold focus:ring-gold" />
+              <span class="${c.done ? 'line-through text-[#78716C]' : 'text-charcoal font-medium'}">${c.task} <span class="text-[10px] text-gold-dark">(${c.owner})</span></span>
+            </label>
+            <button onclick="deleteChecklist('${c.id}')" class="text-xs text-red-600 hover:underline">Hapus</button>
+          </div>
+        `).join('') : '<p class="text-xs text-center text-[#78716C] py-4">Belum ada tugas checklist.</p>';
+
+        runTbody.innerHTML = activeEvt.rundown.length ? activeEvt.rundown.map(r => `
+          <tr>
+            <td class="py-2.5 px-3 font-semibold text-xs text-gold-dark whitespace-nowrap">${r.start}${r.end ? ' - ' + r.end : ''}</td>
+            <td class="py-2.5 px-3 text-xs font-medium text-charcoal">${r.activity}</td>
+            <td class="py-2.5 px-3 text-xs text-[#57534E]">${r.pic}</td>
+            <td class="py-2.5 px-3 text-right no-print">
+              <button onclick="deleteRundown('${r.id}')" class="text-xs text-red-600 hover:underline">Hapus</button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="4" class="py-6 text-center text-xs text-[#78716C]">Belum ada susunan rundown hari-H.</td></tr>';
+      }
+    }
+
+    function renderVendors() {
+      const filter = document.getElementById('vendorFilterCat').value;
+      const list = filter === 'ALL' ? state.vendors : state.vendors.filter(v => v.category === filter);
+      const dirEl = document.getElementById('vendorsDirectoryList');
+
+      dirEl.innerHTML = list.length ? list.map(v => `
+        <div class="p-3.5 rounded-xl border border-[#E7E0D6] flex flex-col justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-ivory text-gold-dark">${v.category}</span>
+            <p class="font-bold text-sm text-charcoal mt-1">${v.name}</p>
+            <p class="text-xs text-[#57534E]">Rate: <strong>${formatRupiah(v.rate)}</strong> • PIC: ${v.contact}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-[#E7E0D6]">
+            <button onclick="assignVendorToActiveEvent('${v.id}')" class="text-xs font-semibold text-emerald-700 hover:underline">+ Tugaskan ke Event</button>
+            <button onclick="deleteVendor('${v.id}')" class="text-xs text-red-600 hover:underline">Hapus</button>
+          </div>
+        </div>
+      `).join('') : '<p class="sm:col-span-2 text-xs text-center text-[#78716C] py-6">Belum ada vendor terdaftar pada kategori ini.</p>';
+
+      const activeEvt = getActiveEvent();
+      const sub = document.getElementById('assignedVendorSubtitle');
+      const tbody = document.getElementById('assignedVendorsBody');
+      if (!activeEvt) {
+        sub.textContent = 'Pilih proyek aktif terlebih dahulu untuk mengelola vendor acara.';
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-xs text-[#78716C]">Belum ada proyek aktif dipilih.</td></tr>';
+      } else {
+        sub.textContent = `Proyek Aktif: ${activeEvt.couple} (${activeEvt.date})`;
+        tbody.innerHTML = activeEvt.assignedVendors.length ? activeEvt.assignedVendors.map(a => `
+          <tr>
+            <td class="py-2.5 px-3 text-xs font-medium">${a.category}</td>
+            <td class="py-2.5 px-3 text-xs font-semibold text-charcoal">${a.name}</td>
+            <td class="py-2.5 px-3 text-xs">${formatRupiah(a.cost)}</td>
+            <td class="py-2.5 px-3">
+              <select onchange="updateAssignedVendorStatus('${a.assignId}', this.value)" class="text-xs rounded border border-[#E7E0D6] px-2 py-1">
+                <option value="Belum DP" ${a.payStatus === 'Belum DP' ? 'selected' : ''}>Belum DP</option>
+                <option value="Sudah DP" ${a.payStatus === 'Sudah DP' ? 'selected' : ''}>Sudah DP</option>
+                <option value="Lunas" ${a.payStatus === 'Lunas' ? 'selected' : ''}>Lunas</option>
+              </select>
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="removeAssignedVendor('${a.assignId}')" class="text-xs text-red-600 hover:underline">Hapus</button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="5" class="py-6 text-center text-xs text-[#78716C]">Belum ada vendor yang ditugaskan ke acara ini.</td></tr>';
+      }
+    }
+
+    // Initialize App
+    switchTab(state.currentTab || 'dashboard');
+    renderAll();
+  </script>
+</body>
+</html>
