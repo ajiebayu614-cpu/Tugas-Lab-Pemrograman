@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kala Booking — Monitor Live Antrean & Reservasi Barbershop</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #070B19;
+            color: #F1F5F9;
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .wa-banner-enter {
+            animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.35); opacity: 0; }
+            100% { transform: scale(1.35); opacity: 0; }
+        }
+        .live-dot::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 9999px;
+            background-color: #34D399;
+            animation: pulseRing 1.8s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#070B19] via-[#101736] to-[#081C26] text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200 relative">
+
+    <!-- Ambient Aurora Glows -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute -top-24 left-1/4 w-80 h-80 rounded-full bg-emerald-500/15 blur-[110px]"></div>
+        <div class="absolute top-1/2 -right-16 w-80 h-80 rounded-full bg-indigo-500/20 blur-[120px]"></div>
+        <div class="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-violet-600/15 blur-[110px]"></div>
+    </div>
+
+    <!-- Simulated Incoming WhatsApp Notification Banner -->
+    <div id="wa-notification-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 hidden">
+        <div class="wa-banner-enter bg-slate-900/95 backdrop-blur-xl text-white p-4 rounded-2xl shadow-2xl border border-emerald-400/50 flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-slate-950 shrink-0 mt-0.5">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-emerald-300 tracking-wide">WhatsApp • Kala Official</span>
+                    <span class="text-[10px] text-indigo-300/70">Baru saja</span>
+                </div>
+                <p id="wa-banner-text" class="text-xs text-slate-200 mt-1 leading-relaxed"></p>
+            </div>
+            <button type="button" onclick="hideWaBanner()" class="text-slate-400 hover:text-white p-1 shrink-0 cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Top Public Link Bar -->
+    <div class="relative z-10 bg-[#080D20]/90 backdrop-blur-md text-slate-300 border-b border-indigo-500/20 px-4 py-2.5">
+        <div class="max-w-lg mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs min-w-0">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-400/30 shrink-0">
+                    <i data-lucide="globe" class="w-3 h-3"></i>
+                    Tampilan Pelanggan
+                </span>
+                <span id="public-url-label" class="font-mono text-[11px] text-indigo-300 truncate">kala.id/barber-jaya</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-emerald-300">
+                    <i data-lucide="scissors" class="w-3 h-3"></i>
+                    Barbershop
+                </span>
+                <button type="button" onclick="advanceDemoQueue()" title="Simulasikan antrean maju 1 langkah" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-[11px] font-bold text-amber-300 flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="fast-forward" class="w-3 h-3"></i>
+                    <span class="hidden sm:inline">Majukan Antrean</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Mobile-First Container -->
+    <main class="relative z-10 flex-1 w-full max-w-lg mx-auto px-4 py-6 space-y-5">
+
+        <!-- Store Hero Card -->
+        <header class="bg-gradient-to-br from-indigo-900/90 via-slate-900/95 to-emerald-950/90 backdrop-blur-xl text-white rounded-3xl p-5 sm:p-6 border border-indigo-400/30 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none"></div>
+            <div class="relative flex items-start justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div id="store-badge" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/25 shrink-0">
+                        BJ
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 id="store-title" class="text-lg sm:text-xl font-extrabold tracking-tight truncate">Barber Jaya Studio</h1>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                Buka
+                            </span>
+                        </div>
+                        <p id="store-address" class="text-xs text-indigo-200/75 mt-1 truncate">Jl. Banjarsari No. 14, Tembalang • 09.00 – 21.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Store Status Strip -->
+            <div class="relative mt-4 pt-4 border-t border-indigo-400/20 grid grid-cols-2 gap-3 text-xs">
+                <div class="flex items-center gap-2 text-indigo-100">
+                    <i data-lucide="armchair" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <span id="store-chairs-info">3 Kursi Kapster Aktif</span>
+                </div>
+                <div class="flex items-center gap-2 text-indigo-100 justify-end">
+                    <i data-lucide="clock" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                    <span id="store-wait-info">Est. Tunggu: ~15 mnt</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== LIVE QUEUE REAL-TIME MONITOR ==================== -->
+        <section id="live-queue-monitor" class="bg-slate-900/80 backdrop-blur-xl rounded-3xl border border-indigo-400/25 shadow-xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-950/90 to-slate-950/90 border-b border-indigo-400/20 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5 live-dot">
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+                    </span>
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">Monitor Live Antrean</h2>
+                </div>
+                <span id="live-sync-timestamp" class="text-[11px] font-bold text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-400/30">
+                    Real-Time • Sinkron
+                </span>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4">
+                <!-- Sedang Dilayani Sekarang -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span>Sedang Dilayani Sekarang</span>
+                        </span>
+                        <span id="live-serving-count" class="text-[11px] font-bold text-emerald-300">2 Kursi Terisi</span>
+                    </div>
+                    <div id="live-serving-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- Daftar Antrean Menunggu -->
+                <div class="pt-3 border-t border-indigo-500/20">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200 flex items-center gap-1.5">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span>Daftar Antrean Menunggu</span>
+                        </span>
+                        <span id="live-waiting-count" class="text-[11px] font-bold text-amber-300">2 Menunggu</span>
+                    </div>
+                    <div id="live-waiting-container" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Pelacak Nomor Antrean Jarak Jauh (Walk-in / Online) -->
+                <div class="pt-3 border-t border-indigo-500/20">
+                    <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-indigo-400/25 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="track-queue-digits" class="text-[11px] font-extrabold text-indigo-100 flex items-center gap-1.5">
+                                <i data-lucide="radar" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>Pantau Nomor Antrean Anda</span>
+                            </label>
+                            <span id="track-status-hint" class="text-[10px] font-semibold text-indigo-300/60">Ketik angka nomor</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1">
+                                <span id="track-prefix-label" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-emerald-300">A -</span>
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" id="track-queue-digits" placeholder="04" class="w-full pl-10 pr-3 py-2 rounded-xl border border-indigo-400/30 bg-slate-900 text-xs font-mono font-extrabold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                            </div>
+                            <button type="button" onclick="clearTrackedQueue()" id="clear-track-btn" class="hidden px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-[11px] font-bold cursor-pointer">
+                                Reset
+                            </button>
+                        </div>
+                        <p id="track-numeric-warning" class="hidden text-[10px] font-bold text-rose-400 flex items-center gap-1">
+                            <i data-lucide="alert-circle" class="w-3 h-3 shrink-0"></i>
+                            <span>Hanya angka 0–9 yang diperbolehkan untuk nomor antrean</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== STEP-BY-STEP BOOKING FORM ==================== -->
+        <section id="booking-form-section">
+            <form id="customer-booking-form" onsubmit="handleCustomerBookingSubmit(event)" class="space-y-4">
+
+                <!-- Step 1: Pilih Layanan -->
+                <div class="bg-slate-900/80 backdrop-blur-xl rounded-3xl p-5 border border-indigo-400/20 shadow-lg space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Langkah 1</span>
+                        <span class="text-[11px] text-indigo-300/60 font-medium">Wajib dipilih</span>
+                    </div>
+                    <h2 class="text-base font-bold text-white">Pilih Layanan Potong & Perawatan</h2>
+                    <div id="service-list-container" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Step 2: Pilih Kapster -->
+                <div class="bg-slate-900/80 backdrop-blur-xl rounded-3xl p-5 border border-indigo-400/20 shadow-lg space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Langkah 2</span>
+                        <span id="staff-step-hint" class="text-[11px] text-indigo-300/60 font-medium">Pilih kapster favorit</span>
+                    </div>
+                    <h2 id="staff-step-title" class="text-base font-bold text-white">Pilih Kapster / Stylist</h2>
+                    <div id="staff-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- Step 3: Pilih Tanggal & Jam Kedatangan -->
+                <div class="bg-slate-900/80 backdrop-blur-xl rounded-3xl p-5 border border-indigo-400/20 shadow-lg space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-violet-300">Langkah 3</span>
+                        <span class="text-[11px] text-emerald-300 font-bold bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Slot Real-Time</span>
+                    </div>
+                    <h2 class="text-base font-bold text-white">Pilih Jadwal Kedatangan</h2>
+
+                    <div class="grid grid-cols-3 gap-2" id="date-list-container"></div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-indigo-200/75 mb-2">Jam Tersedia:</p>
+                        <div class="grid grid-cols-3 gap-2" id="time-slot-container"></div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Data Pemesan & Catatan Preferensi -->
+                <div class="bg-slate-900/80 backdrop-blur-xl rounded-3xl p-5 border border-indigo-400/20 shadow-lg space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Langkah 4</span>
+                        <span class="text-[11px] text-indigo-300/60 font-medium">Tanpa perlu bikin akun</span>
+                    </div>
+                    <h2 class="text-base font-bold text-white">Data Diri & Tiket WhatsApp</h2>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label id="input-name-label" for="cust-name" class="block text-xs font-bold text-indigo-200 mb-1.5">Nama Lengkap <span class="text-rose-400">*</span></label>
+                            <input type="text" id="cust-name" required placeholder="Contoh: Raka Aditya" class="w-full px-4 py-3 rounded-2xl border border-indigo-400/25 bg-slate-950/90 text-sm font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="cust-phone" class="block text-xs font-bold text-indigo-200">Nomor WhatsApp Aktif <span class="text-rose-400">*</span></label>
+                                <span id="phone-digit-counter" class="text-[10px] font-bold text-indigo-300/60">0 / 13 digit</span>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-emerald-300">+62</span>
+                                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="13" id="cust-phone" required placeholder="81234567890" class="w-full pl-12 pr-4 py-3 rounded-2xl border border-indigo-400/25 bg-slate-950/90 text-sm font-mono font-semibold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                            </div>
+                            <p id="phone-numeric-warning" class="hidden text-[11px] font-bold text-rose-400 mt-1 flex items-center gap-1">
+                                <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Hanya angka 0–9 yang diperbolehkan pada kolom nomor WhatsApp</span>
+                            </p>
+                            <p class="text-[11px] text-indigo-200/60 mt-1">Nomor antrean digital & panggilan otomatis dikirim ke nomor ini.</p>
+                        </div>
+
+                        <div>
+                            <label id="input-note-label" for="cust-note" class="block text-xs font-bold text-indigo-200 mb-1.5">Catatan Gaya Potongan (Opsional)</label>
+                            <textarea id="cust-note" rows="2" placeholder="Contoh: Samping potong fade 1.5, bagian atas dirapikan tipis" class="w-full px-4 py-2.5 rounded-2xl border border-indigo-400/25 bg-slate-950/90 text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
+                            <div id="note-chips-container" class="flex flex-wrap gap-1.5 mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Summary & Submit CTA -->
+                <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-emerald-950 text-white rounded-3xl p-4 sm:p-5 border border-emerald-400/35 shadow-2xl space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] text-indigo-200/75 block">Total Estimasi Biaya</span>
+                            <span id="summary-price" class="text-xl font-extrabold text-emerald-300">Rp 45.000</span>
+                        </div>
+                        <div class="text-right">
+                            <span id="summary-service" class="text-xs font-bold text-white block">Gentleman Haircut & Wash</span>
+                            <span id="summary-schedule" class="text-[11px] text-indigo-200/75">Hari Ini • Jam 14:00</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="ticket" class="w-4 h-4"></i>
+                        <span>Ambil Nomor Antrean Sekarang</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ==================== DIGITAL QUEUE TICKET (POST-BOOKING VIEW) ==================== -->
+        <section id="ticket-result-section" class="hidden space-y-4">
+            <div class="bg-slate-900/90 backdrop-blur-xl rounded-3xl border border-emerald-400/35 shadow-2xl overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-600 text-slate-950 p-5 text-center space-y-1">
+                    <div class="w-11 h-11 rounded-2xl bg-slate-950/15 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="check-circle-2" class="w-6 h-6 text-slate-950"></i>
+                    </div>
+                    <h2 class="text-lg font-extrabold">Antrean Berhasil Dipesan!</h2>
+                    <p class="text-xs font-semibold text-slate-900/80">Tiket antrean juga telah dikirim ke WhatsApp Anda</p>
+                </div>
+
+                <div class="p-6 space-y-5">
+                    <div class="p-5 rounded-2xl bg-slate-950/85 border-2 border-dashed border-emerald-400/35 text-center space-y-1">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-300/70">Nomor Antrean Anda</span>
+                        <div id="ticket-code" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight py-1">A-06</div>
+                        <span id="ticket-live-status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                            Menunggu Giliran • Est. ±15 Menit
+                        </span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between py-1.5 border-b border-indigo-500/15">
+                            <span class="text-indigo-200/70">Lokasi</span>
+                            <span id="ticket-store-name" class="font-bold text-white">Barber Jaya Studio</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1.5 border-b border-indigo-500/15">
+                            <span class="text-indigo-200/70">Nama Pelanggan</span>
+                            <span id="ticket-cust-name" class="font-bold text-white">-</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1.5 border-b border-indigo-500/15">
+                            <span class="text-indigo-200/70">Layanan</span>
+                            <span id="ticket-service" class="font-bold text-white text-right">-</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1.5 border-b border-indigo-500/15">
+                            <span id="ticket-staff-label" class="text-indigo-200/70">Kapster / Stylist</span>
+                            <span id="ticket-staff" class="font-bold text-white">-</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1.5 border-b border-indigo-500/15">
+                            <span class="text-indigo-200/70">Jadwal Kedatangan</span>
+                            <span id="ticket-schedule" class="font-bold text-emerald-300">-</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1.5">
+                            <span class="text-indigo-200/70">Estimasi Biaya</span>
+                            <span id="ticket-price" class="font-extrabold text-amber-300">-</span>
+                        </div>
+                    </div>
+
+                    <div id="ticket-note-box" class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/30 text-xs text-amber-100">
+                        <span class="font-bold text-amber-300 block mb-0.5">Catatan Preferensi Tersimpan:</span>
+                        <span id="ticket-note-text">-</span>
+                    </div>
+
+                    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-950/90 border border-indigo-400/25 text-white">
+                        <div class="w-14 h-14 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0">
+                            <svg viewBox="0 0 36 36" class="w-full h-full text-slate-900 fill-current">
+                                <rect x="2" y="2" width="10" height="10" rx="1.5"/>
+                                <rect x="4" y="4" width="6" height="6" fill="white"/>
+                                <rect x="5.5" y="5.5" width="3" height="3"/>
+                                <rect x="24" y="2" width="10" height="10" rx="1.5"/>
+                                <rect x="26" y="4" width="6" height="6" fill="white"/>
+                                <rect x="27.5" y="5.5" width="3" height="3"/>
+                                <rect x="2" y="24" width="10" height="10" rx="1.5"/>
+                                <rect x="4" y="26" width="6" height="6" fill="white"/>
+                                <rect x="5.5" y="27.5" width="3" height="3"/>
+                                <rect x="15" y="4" width="3" height="3"/>
+                                <rect x="19" y="8" width="3" height="6"/>
+                                <rect x="14" y="14" width="8" height="4"/>
+                                <rect x="4" y="15" width="6" height="3"/>
+                                <rect x="26" y="16" width="6" height="4"/>
+                                <rect x="15" y="22" width="4" height="6"/>
+                                <rect x="22" y="24" width="5" height="4"/>
+                                <rect x="29" y="28" width="5" height="6"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold">Check-in Otomatis di Lokasi</p>
+                            <p class="text-[11px] text-indigo-200/70 mt-0.5 leading-relaxed">Tunjukkan tiket ini ke kasir saat tiba agar status antrean langsung aktif.</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 space-y-2">
+                        <button type="button" onclick="simulateIncomingWaCall()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer">
+                            <i data-lucide="bell-ring" class="w-4 h-4 text-emerald-300"></i>
+                            <span>Simulasikan Notif WA (Giliran Hampir Tiba)</span>
+                        </button>
+                        <button type="button" onclick="resetToBookingForm()" class="w-full py-2.5 px-4 rounded-2xl border border-indigo-400/25 hover:bg-white/5 text-indigo-200 text-xs font-semibold transition-all cursor-pointer">
+                            Buat Reservasi Baru
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Powered by Kala -->
+    <footer class="relative z-10 py-5 px-4 text-center">
+        <p class="text-xs text-indigo-300/60 flex items-center justify-center gap-1.5">
+            <span>Sistem antrean didukung oleh</span>
+            <span class="font-extrabold text-white inline-flex items-center gap-1">
+                <i data-lucide="clock-3" class="w-3.5 h-3.5 text-emerald-400"></i>
+                Kala
+            </span>
+        </p>
+    </footer>
+
+    <script>
+        // ==================== BUSINESS DATA CONFIG (BARBERSHOP ONLY) ====================
+        const businessData = {
+            barber: {
+                urlSlug: 'kala.id/barber-jaya',
+                badge: 'BJ',
+                name: 'Barber Jaya Studio',
+                address: 'Jl. Banjarsari No. 14, Tembalang • 09.00 – 21.00',
+                chairsInfo: '3 Kursi Kapster Aktif',
+                waitInfo: 'Est. Tunggu: ~15 mnt',
+                queuePrefix: 'A',
+                nextSeq: 6,
+                staffTitle: 'Pilih Kapster / Stylist',
+                staffHint: 'Pilih kapster favorit',
+                staffTicketLabel: 'Kapster / Stylist',
+                nameLabel: 'Nama Lengkap',
+                namePlaceholder: 'Contoh: Raka Aditya',
+                noteLabel: 'Catatan Gaya Potongan (Opsional)',
+                notePlaceholder: 'Contoh: Samping potong fade 1.5, bagian atas gunting tipis',
+                quickChips: [
+                    '+ Samping mid-fade 1.5',
+                    '+ Atas gunting tipis',
+                    '+ Rapikan kumis & jenggot',
+                    '+ Pakai pomade matte'
+                ],
+                services: [
+                    { id: 'b1', name: 'Gentleman Haircut & Wash', duration: '35 mnt', price: 45000, desc: 'Potong rambut presisi + keramas + tonic' },
+                    { id: 'b2', name: 'Haircut + Hot Towel Shave', duration: '50 mnt', price: 65000, desc: 'Paket lengkap potong rambut & cukur handuk hangat' },
+                    { id: 'b3', name: 'Korean Perm / Styling', duration: '90 mnt', price: 150000, desc: 'Tekstur ikal natural tahan lama + vitamin' },
+                    { id: 'b4', name: 'Kids Haircut', duration: '25 mnt', price: 35000, desc: 'Potong rambut nyaman untuk anak-anak' }
+                ],
+                staff: [
+                    { id: 'any', name: 'Siapa Saja (Tercepat)', role: 'Slot Terdekat', available: true },
+                    { id: 'st1', name: 'Mas Reza', role: 'Senior Barber', available: true },
+                    { id: 'st2', name: 'Kak Nanda', role: 'Hair Stylist', available: true },
+                    { id: 'st3', name: 'Mas Aldi', role: 'Junior Barber', available: true }
+                ],
+                initialQueue: [
+                    { code: 'A-02', maskedName: 'Fajar N***', fullName: 'Fajar Nugroho', staff: 'Mas Reza', service: 'Haircut + Hot Towel Shave', status: 'serving', remainingMins: 12, isUser: false },
+                    { code: 'A-03', maskedName: 'Kevin S***', fullName: 'Kevin Sanjaya', staff: 'Kak Nanda', service: 'Korean Perm / Styling', status: 'serving', remainingMins: 28, isUser: false },
+                    { code: 'A-04', maskedName: 'Raka A***', fullName: 'Raka Aditya', staff: 'Mas Aldi', service: 'Gentleman Haircut & Wash', status: 'waiting', estWaitMins: 12, isUser: false },
+                    { code: 'A-05', maskedName: 'Deni K***', fullName: 'Deni Kurniawan', staff: 'Mas Reza', service: 'Gentleman Haircut & Wash', status: 'waiting', estWaitMins: 25, isUser: false }
+                ],
+                dates: [
+                    { label: 'Hari Ini', sub: 'Tersedia' },
+                    { label: 'Besok', sub: '14 Slot' },
+                    { label: 'Lusa', sub: '16 Slot' }
+                ],
+                timeSlots: [
+                    { time: '13:30', full: true },
+                    { time: '14:00', full: false },
+                    { time: '14:30', full: false },
+                    { time: '15:00', full: true },
+                    { time: '15:30', full: false },
+                    { time: '16:30', full: false }
+                ]
+            }
+        };
+
+        // ==================== APP STATE ====================
+        const SHARED_STORAGE_KEY = 'kala_shared_state_v1';
+        let currentBusiness = 'barber';
+        let selectedServiceId = 'b1';
+        let selectedStaffId = 'st1';
+        let selectedDate = 'Hari Ini';
+        let selectedTime = '14:00';
+        let lastCreatedBooking = null;
+        let liveQueueList = [];
+        let nextSequenceNum = 6;
+        let phoneAlertTimeout = null;
+        let trackedQueueCode = null;
+        let trackWarningTimeout = null;
+        let waBannerTimeout = null;
+
+        // ==================== HELPERS ====================
+        function formatRupiah(amount) {
+            return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+        }
+
+        function maskCustomerName(fullName) {
+            const clean = fullName.trim();
+            if (!clean) return 'Pelanggan***';
+            const parts = clean.split(/\s+/);
+            if (parts.length === 1) {
+                return parts[0].slice(0, 4) + '***';
+            }
+            return `${parts[0]} ${parts[1][0]}***`;
+        }
+
+        function syncFromSharedStorage() {
+            try {
+                const raw = localStorage.getItem(SHARED_STORAGE_KEY);
+                if (!raw) return false;
+                const shared = JSON.parse(raw);
+                if (!shared || !shared.barber || !Array.isArray(shared.barber.queue)) {
+                    return false;
+                }
+
+                const adminQueue = shared.barber.queue;
+                const activeItems = adminQueue.filter(q => q.status === 'serving' || q.status === 'waiting');
+
+                let runningWait = 12;
+                liveQueueList = activeItems.map(item => {
+                    const isUserBooked = lastCreatedBooking && lastCreatedBooking.rawQueueCode === item.code;
+                    const mapped = {
+                        code: item.code,
+                        maskedName: maskCustomerName(item.name),
+                        fullName: item.name,
+                        staff: item.staff,
+                        service: item.service,
+                        status: item.status,
+                        remainingMins: item.duration || 20,
+                        estWaitMins: runningWait,
+                        isUser: Boolean(isUserBooked)
+                    };
+                    if (item.status === 'waiting') {
+                        runningWait += 20;
+                    }
+                    return mapped;
+                });
+
+                const maxNum = adminQueue.reduce((max, item) => {
+                    const num = parseInt((item.code || '').replace(/[^0-9]/g, ''), 10);
+                    return !isNaN(num) && num > max ? num : max;
+                }, 0);
+                nextSequenceNum = Math.max(businessData.barber.nextSeq, maxNum + 1);
+                return true;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        function pushBookingToSharedStorage(adminQueueEntry) {
+            try {
+                const raw = localStorage.getItem(SHARED_STORAGE_KEY);
+                const shared = raw ? JSON.parse(raw) : { niche: 'barber', barber: { queue: [] } };
+                if (!shared.barber) shared.barber = { queue: [] };
+                shared.barber.queue.push(adminQueueEntry);
+                shared.updatedAt = Date.now();
+                localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(shared));
+            } catch (err) {
+                // Ignore storage errors
+            }
+        }
+
+        function setupStrictNumericPhoneInput() {
+            const phoneInput = document.getElementById('cust-phone');
+            const warningEl = document.getElementById('phone-numeric-warning');
+            const counterEl = document.getElementById('phone-digit-counter');
+
+            const triggerWarning = () => {
+                warningEl.classList.remove('hidden');
+                if (phoneAlertTimeout) clearTimeout(phoneAlertTimeout);
+                phoneAlertTimeout = setTimeout(() => {
+                    warningEl.classList.add('hidden');
+                }, 2800);
+            };
+
+            phoneInput.addEventListener('keydown', (e) => {
+                if (
+                    e.ctrlKey || e.metaKey || e.altKey ||
+                    ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)
+                ) {
+                    return;
+                }
+                if (!/^[0-9]$/.test(e.key)) {
+                    e.preventDefault();
+                    triggerWarning();
+                }
+            });
+
+            phoneInput.addEventListener('input', () => {
+                const raw = phoneInput.value;
+                const cleanDigits = raw.replace(/[^0-9]/g, '').slice(0, 13);
+                if (raw !== cleanDigits) {
+                    triggerWarning();
+                }
+                phoneInput.value = cleanDigits;
+                counterEl.textContent = `${cleanDigits.length} / 13 digit`;
+            });
+
+            phoneInput.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
+                if (/[^0-9]/.test(pasted)) {
+                    triggerWarning();
+                }
+                const cleanDigits = (phoneInput.value + pasted).replace(/[^0-9]/g, '').slice(0, 13);
+                phoneInput.value = cleanDigits;
+                counterEl.textContent = `${cleanDigits.length} / 13 digit`;
+            });
+        }
+
+        function setupTrackQueueInput() {
+            const trackInput = document.getElementById('track-queue-digits');
+            const warnEl = document.getElementById('track-numeric-warning');
+            const clearBtn = document.getElementById('clear-track-btn');
+
+            const showTrackWarn = () => {
+                warnEl.classList.remove('hidden');
+                if (trackWarningTimeout) clearTimeout(trackWarningTimeout);
+                trackWarningTimeout = setTimeout(() => warnEl.classList.add('hidden'), 2600);
+            };
+
+            trackInput.addEventListener('keydown', (e) => {
+                if (
+                    e.ctrlKey || e.metaKey || e.altKey ||
+                    ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)
+                ) {
+                    return;
+                }
+                if (!/^[0-9]$/.test(e.key)) {
+                    e.preventDefault();
+                    showTrackWarn();
+                }
+            });
+
+            trackInput.addEventListener('input', () => {
+                const raw = trackInput.value;
+                const digits = raw.replace(/[^0-9]/g, '').slice(0, 3);
+                if (raw !== digits) showTrackWarn();
+                trackInput.value = digits;
+
+                if (digits.length > 0) {
+                    const padded = digits.length === 1 ? `0${digits}` : digits;
+                    trackedQueueCode = `A-${padded}`;
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    trackedQueueCode = null;
+                    clearBtn.classList.add('hidden');
+                }
+                renderLiveQueueMonitor();
+            });
+        }
+
+        function clearTrackedQueue() {
+            trackedQueueCode = null;
+            document.getElementById('track-queue-digits').value = '';
+            document.getElementById('clear-track-btn').classList.add('hidden');
+            renderLiveQueueMonitor();
+        }
+
+        // ==================== INIT & RENDERING ====================
+        function initBarbershopCustomerView() {
+            currentBusiness = 'barber';
+            const cfg = businessData.barber;
+
+            document.getElementById('public-url-label').textContent = cfg.urlSlug;
+            document.getElementById('store-badge').textContent = cfg.badge;
+            document.getElementById('store-title').textContent = cfg.name;
+            document.getElementById('store-address').textContent = cfg.address;
+            document.getElementById('store-chairs-info').textContent = cfg.chairsInfo;
+            document.getElementById('store-wait-info').textContent = cfg.waitInfo;
+
+            document.getElementById('staff-step-title').textContent = cfg.staffTitle;
+            document.getElementById('staff-step-hint').textContent = cfg.staffHint;
+            document.getElementById('input-name-label').innerHTML = `${cfg.nameLabel} <span class="text-rose-400">*</span>`;
+            document.getElementById('cust-name').placeholder = cfg.namePlaceholder;
+            document.getElementById('input-note-label').textContent = cfg.noteLabel;
+            document.getElementById('cust-note').placeholder = cfg.notePlaceholder;
+
+            const loaded = syncFromSharedStorage();
+            if (!loaded) {
+                liveQueueList = cfg.initialQueue.map(q => ({ ...q }));
+                nextSequenceNum = cfg.nextSeq;
+            }
+
+            renderLiveQueueMonitor();
+            renderAllBookingSteps();
+            lucide.createIcons();
+        }
+
+        function renderLiveQueueMonitor() {
+            const serving = liveQueueList.filter(q => q.status === 'serving');
+            const waiting = liveQueueList.filter(q => q.status === 'waiting');
+
+            document.getElementById('live-serving-count').textContent = `${serving.length} Kursi Terisi`;
+            document.getElementById('live-waiting-count').textContent = `${waiting.length} Menunggu`;
+
+            const estTotal = waiting.length > 0 ? waiting[0].estWaitMins : 0;
+            document.getElementById('store-wait-info').textContent = estTotal > 0 ? `Est. Tunggu: ~${estTotal} mnt` : 'Langsung Dilayani';
+
+            const servingContainer = document.getElementById('live-serving-container');
+            if (serving.length === 0) {
+                servingContainer.innerHTML = `<p class="col-span-full text-xs text-indigo-200/70 bg-slate-950/60 p-3 rounded-xl border border-indigo-400/15">Semua kursi kapster sedang siap melayani Anda.</p>`;
+            } else {
+                servingContainer.innerHTML = serving.map(item => {
+                    const isTracked = trackedQueueCode && item.code === trackedQueueCode;
+                    const highlight = item.isUser || isTracked;
+                    return `
+                        <div class="p-3 rounded-2xl border ${highlight ? 'border-emerald-400 bg-emerald-950/70' : 'border-emerald-400/30 bg-slate-950/70'} flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-sm font-extrabold text-emerald-300">${item.code}</span>
+                                    ${highlight ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-400 text-slate-950">GILIRAN ANDA</span>` : ''}
+                                </div>
+                                <p class="text-xs font-semibold text-white truncate mt-0.5">${highlight ? item.fullName : item.maskedName}</p>
+                                <p class="text-[11px] text-indigo-200/70 truncate">${item.staff}</p>
+                            </div>
+                            <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">
+                                ~${item.remainingMins} mnt
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const waitingContainer = document.getElementById('live-waiting-container');
+            if (waiting.length === 0) {
+                waitingContainer.innerHTML = `<p class="text-xs text-indigo-200/70 bg-slate-950/60 p-3 rounded-xl border border-indigo-400/15">Belum ada antrean menunggu. Anda bisa langsung masuk giliran berikutnya!</p>`;
+            } else {
+                waitingContainer.innerHTML = waiting.map((item, idx) => {
+                    const isTracked = trackedQueueCode && item.code === trackedQueueCode;
+                    const highlight = item.isUser || isTracked;
+                    return `
+                        <div class="p-3 rounded-2xl border ${highlight ? 'border-emerald-400 bg-emerald-950/60' : 'border-indigo-400/20 bg-slate-950/60'} flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-xl ${highlight ? 'bg-emerald-400 text-slate-950' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'} text-xs font-extrabold flex items-center justify-center shrink-0">
+                                    #${idx + 1}
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-xs font-extrabold text-white">${item.code}</span>
+                                        <span class="text-xs text-indigo-200/80 truncate">• ${highlight ? item.fullName : item.maskedName}</span>
+                                        ${highlight ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-400 text-slate-950">ANTREAN ANDA</span>` : ''}
+                                    </div>
+                                    <p class="text-[11px] text-indigo-300/70 truncate">${item.staff} • ${item.service}</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-bold text-amber-300 shrink-0">±${item.estWaitMins} mnt</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderAllBookingSteps() {
+            renderServices();
+            renderStaff();
+            renderDates();
+            renderTimeSlots();
+            renderQuickChips();
+            updateBookingSummary();
+        }
+
+        function renderServices() {
+            const cfg = businessData.barber;
+            const container = document.getElementById('service-list-container');
+            container.innerHTML = cfg.services.map(srv => {
+                const selected = srv.id === selectedServiceId;
+                return `
+                    <button type="button" onclick="selectService('${srv.id}')" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                        selected
+                            ? 'border-emerald-400 bg-gradient-to-r from-emerald-950/75 to-slate-950/90 shadow-md'
+                            : 'border-indigo-400/20 bg-slate-950/65 hover:border-indigo-400/45'
+                    }">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-white">${srv.name}</span>
+                            </div>
+                            <p class="text-[11px] text-indigo-200/70 mt-0.5">${srv.desc}</p>
+                            <span class="inline-block text-[10px] font-bold text-sky-300 mt-1">Durasi ±${srv.duration}</span>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-xs sm:text-sm font-extrabold ${selected ? 'text-emerald-300' : 'text-amber-300'} block">${formatRupiah(srv.price)}</span>
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full mt-1 ${selected ? 'bg-emerald-400 text-slate-950' : 'border border-indigo-400/40'}">
+                                ${selected ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                            </span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectService(id) {
+            selectedServiceId = id;
+            renderServices();
+            updateBookingSummary();
+        }
+
+        function renderStaff() {
+            const cfg = businessData.barber;
+            const container = document.getElementById('staff-list-container');
+            container.innerHTML = cfg.staff.map(st => {
+                const selected = st.id === selectedStaffId;
+                return `
+                    <button type="button" onclick="selectStaff('${st.id}')" class="p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                        selected
+                            ? 'border-sky-400 bg-sky-950/60 shadow-sm'
+                            : 'border-indigo-400/20 bg-slate-950/65 hover:border-indigo-400/45'
+                    }">
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-white truncate">${st.name}</p>
+                            <p class="text-[11px] text-indigo-200/70 truncate">${st.role}</p>
+                        </div>
+                        <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${selected ? 'bg-sky-400 text-slate-950' : 'border border-indigo-400/40'}">
+                            ${selected ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectStaff(id) {
+            selectedStaffId = id;
+            renderStaff();
+            updateBookingSummary();
+        }
+
+        function renderDates() {
+            const cfg = businessData.barber;
+            const container = document.getElementById('date-list-container');
+            container.innerHTML = cfg.dates.map(d => {
+                const selected = d.label === selectedDate;
+                return `
+                    <button type="button" onclick="selectDate('${d.label}')" class="p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
+                        selected
+                            ? 'border-violet-400 bg-violet-950/70 text-white'
+                            : 'border-indigo-400/20 bg-slate-950/65 text-indigo-200/80 hover:border-indigo-400/45'
+                    }">
+                        <span class="text-xs font-extrabold block">${d.label}</span>
+                        <span class="text-[10px] ${selected ? 'text-emerald-300 font-bold' : 'text-indigo-300/60'}">${d.sub}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectDate(label) {
+            selectedDate = label;
+            renderDates();
+            updateBookingSummary();
+        }
+
+        function renderTimeSlots() {
+            const cfg = businessData.barber;
+            const container = document.getElementById('time-slot-container');
+            container.innerHTML = cfg.timeSlots.map(slot => {
+                if (slot.full) {
+                    return `
+                        <div class="py-2.5 px-2 rounded-xl border border-rose-500/20 bg-rose-950/20 text-center opacity-60 cursor-not-allowed">
+                            <span class="text-xs font-bold text-slate-400 line-through block">${slot.time}</span>
+                            <span class="text-[9px] font-extrabold uppercase text-rose-400">Penuh</span>
+                        </div>
+                    `;
+                }
+                const selected = slot.time === selectedTime;
+                return `
+                    <button type="button" onclick="selectTimeSlot('${slot.time}')" class="py-2.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
+                        selected
+                            ? 'border-emerald-400 bg-emerald-500/25 text-emerald-300 font-extrabold shadow-xs'
+                            : 'border-indigo-400/20 bg-slate-950/70 text-slate-200 hover:border-indigo-400/50 font-semibold'
+                    }">
+                        <span class="text-xs block">${slot.time}</span>
+                        <span class="text-[9px] ${selected ? 'text-emerald-300' : 'text-indigo-300/60'}">Tersedia</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectTimeSlot(timeStr) {
+            selectedTime = timeStr;
+            renderTimeSlots();
+            updateBookingSummary();
+        }
+
+        function renderQuickChips() {
+            const cfg = businessData.barber;
+            const container = document.getElementById('note-chips-container');
+            container.innerHTML = cfg.quickChips.map(chip => `
+                <button type="button" onclick="appendNoteChip('${chip.replace('+ ', '')}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/25 text-[11px] font-semibold text-indigo-200 cursor-pointer">
+                    ${chip}
+                </button>
+            `).join('');
+        }
+
+        function appendNoteChip(text) {
+            const noteEl = document.getElementById('cust-note');
+            noteEl.value = noteEl.value.trim() ? `${noteEl.value.trim()}, ${text}` : text;
+        }
+
+        function updateBookingSummary() {
+            const cfg = businessData.barber;
+            const srv = cfg.services.find(s => s.id === selectedServiceId) || cfg.services[0];
+            document.getElementById('summary-price').textContent = formatRupiah(srv.price);
+            document.getElementById('summary-service').textContent = srv.name;
+            document.getElementById('summary-schedule').textContent = `${selectedDate} • Jam ${selectedTime}`;
+        }
+
+        // ==================== SUBMIT BOOKING & TICKET ====================
+        function handleCustomerBookingSubmit(e) {
+            e.preventDefault();
+            const cfg = businessData.barber;
+            const custName = document.getElementById('cust-name').value.trim();
+            const phoneDigits = document.getElementById('cust-phone').value.replace(/[^0-9]/g, '');
+            const note = document.getElementById('cust-note').value.trim();
+
+            if (!custName || phoneDigits.length < 8) {
+                showWaBanner('Mohon masukkan nama lengkap dan nomor WhatsApp minimal 8 digit angka.');
+                return;
+            }
+
+            const srv = cfg.services.find(s => s.id === selectedServiceId) || cfg.services[0];
+            let staffObj = cfg.staff.find(st => st.id === selectedStaffId) || cfg.staff[1];
+            const staffName = staffObj.id === 'any' ? 'Mas Reza' : staffObj.name;
+
+            const queueCode = `A-${String(nextSequenceNum).padStart(2, '0')}`;
+            nextSequenceNum += 1;
+
+            const waitingCount = liveQueueList.filter(q => q.status === 'waiting').length;
+            const estWait = (waitingCount + 1) * 15;
+
+            lastCreatedBooking = {
+                rawQueueCode: queueCode,
+                custName,
+                phone: `+62${phoneDigits}`,
+                service: srv.name,
+                staff: staffName,
+                schedule: `${selectedDate} • Jam ${selectedTime}`,
+                price: formatRupiah(srv.price),
+                note: note || 'Tidak ada catatan tambahan.'
+            };
+
+            liveQueueList.push({
+                code: queueCode,
+                maskedName: maskCustomerName(custName),
+                fullName: custName,
+                staff: staffName,
+                service: srv.name,
+                status: 'waiting',
+                estWaitMins: estWait,
+                isUser: true
+            });
+
+            pushBookingToSharedStorage({
+                id: 'q_cust_' + Date.now(),
+                code: queueCode,
+                name: custName,
+                phone: `0${phoneDigits}`,
+                service: srv.name,
+                price: srv.price,
+                duration: parseInt(srv.duration, 10) || 35,
+                staff: `${staffName} (Senior)`,
+                type: 'Online Booking',
+                time: selectedTime,
+                status: 'waiting',
+                note: note || 'Booking mandiri via Kala.'
+            });
+
+            renderLiveQueueMonitor();
+
+            document.getElementById('ticket-code').textContent = queueCode;
+            document.getElementById('ticket-live-status').innerHTML = `
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                Menunggu Giliran • Est. ±${estWait} Menit
+            `;
+            document.getElementById('ticket-store-name').textContent = cfg.name;
+            document.getElementById('ticket-cust-name').textContent = custName;
+            document.getElementById('ticket-service').textContent = srv.name;
+            document.getElementById('ticket-staff').textContent = staffName;
+            document.getElementById('ticket-schedule').textContent = `${selectedDate} • Jam ${selectedTime}`;
+            document.getElementById('ticket-price').textContent = formatRupiah(srv.price);
+            document.getElementById('ticket-note-text').textContent = lastCreatedBooking.note;
+
+            document.getElementById('booking-form-section').classList.add('hidden');
+            document.getElementById('ticket-result-section').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            showWaBanner(`Halo ${custName}! Tiket antrean ${queueCode} di ${cfg.name} berhasil diterbitkan. Pantau giliranmu secara live!`);
+        }
+
+        function resetToBookingForm() {
+            document.getElementById('ticket-result-section').classList.add('hidden');
+            document.getElementById('booking-form-section').classList.remove('hidden');
+            document.getElementById('customer-booking-form').reset();
+            document.getElementById('phone-digit-counter').textContent = '0 / 13 digit';
+            updateBookingSummary();
+        }
+
+        // ==================== DEMO CONTROLS & WA BANNER ====================
+        function advanceDemoQueue() {
+            const servingIdx = liveQueueList.findIndex(q => q.status === 'serving');
+            if (servingIdx !== -1) {
+                liveQueueList.splice(servingIdx, 1);
+            }
+            const nextWaiting = liveQueueList.find(q => q.status === 'waiting');
+            if (nextWaiting) {
+                nextWaiting.status = 'serving';
+                nextWaiting.remainingMins = 25;
+                if (nextWaiting.isUser) {
+                    document.getElementById('ticket-live-status').innerHTML = `
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        GILIRAN ANDA SEKARANG! Silakan menuju kursi kapster
+                    `;
+                    showWaBanner(`Halo ${nextWaiting.fullName}! Giliran antrean ${nextWaiting.code} sudah tiba. Silakan menuju kursi ${nextWaiting.staff}!`);
+                }
+            }
+            renderLiveQueueMonitor();
+        }
+
+        function simulateIncomingWaCall() {
+            const name = lastCreatedBooking ? lastCreatedBooking.custName : 'Pelanggan';
+            const code = lastCreatedBooking ? lastCreatedBooking.rawQueueCode : 'A-06';
+            showWaBanner(`Halo ${name}! Antrean ${code} sebentar lagi dipanggil (±5 menit). Mohon bersiap di Barber Jaya Studio.`);
+        }
+
+        function showWaBanner(text) {
+            const banner = document.getElementById('wa-notification-banner');
+            document.getElementById('wa-banner-text').textContent = text;
+            banner.classList.remove('hidden');
+            if (waBannerTimeout) clearTimeout(waBannerTimeout);
+            waBannerTimeout = setTimeout(hideWaBanner, 5500);
+        }
+
+        function hideWaBanner() {
+            document.getElementById('wa-notification-banner').classList.add('hidden');
+        }
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            setupStrictNumericPhoneInput();
+            setupTrackQueueInput();
+
+            window.addEventListener('storage', (event) => {
+                if (event.key === SHARED_STORAGE_KEY && event.newValue) {
+                    syncFromSharedStorage();
+                    renderLiveQueueMonitor();
+                }
+            });
+
+            initBarbershopCustomerView();
+        });
+    </script>
+</body>
+</html>
