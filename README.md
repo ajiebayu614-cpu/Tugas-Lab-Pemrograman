@@ -18,7 +18,7 @@ Repositori ini merupakan dokumentasi sekaligus koleksi implementasi antarmuka (*
 | :-: | :--- | :---: | :--- | :--- |
 | 1 | **Ajie Bayu Fidianto** | `12010223140002` | **PixelCast** — Platform Aset & Jasa Desain Live Streamer | [`pixelcast.html`](./dashboards/pixelcast.html) |
 | 2 | **Daniswara Gita Pradana** | `12010223140025` | **Kala** — Smart Queue & Client CRM (Admin) + Halaman Antrean Pelanggan | [`kala-crm-admin.html`](./dashboards/kala-crm-admin.html)<br>[`kala-booking-pelanggan.html`](./dashboards/kala-booking-pelanggan.html) |
-| 3 | **Afanda Ahmad Dzaki** | `12010223140031` | **ScoreMyCV** — ATS CV Grader & AI Mock Interview | [`scoremycv.html`](./dashboards/scoremycv.html) |
+| 3 | **Afanda Ahmad Dzaki** | `12010223140031` | **ScoreMyCV** — ATS CV Grader & AI Mock Interview | [`scoremycv.html`](https://scoremycv-omega.vercel.app/) |
 | 4 | **Angga Rizky Setiawan** | `12010223140061` | **Serantau Wedding Organizer** — Planner Pernikahan Pekanbaru | [`serantau-wedding.html`](./dashboards/serantau-wedding.html) |
 | 5 | **Muhamad Rasya Ezar R** | `12010223140070` | **LensaNusantara** — Direktori & SaaS Studio OS Fotografer | [`lensanusantara.html`](./dashboards/lensanusantara.html) |
 
