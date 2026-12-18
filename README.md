@@ -19,7 +19,7 @@ Repositori ini merupakan dokumentasi sekaligus koleksi implementasi antarmuka (*
 | 1 | **Ajie Bayu Fidianto** | `12010223140002` | **PixelCast** — Platform Aset & Jasa Desain Live Streamer | [`pixelcast.html`](./dashboards/pixelcast.html) |
 | 2 | **Daniswara Gita Pradana** | `12010223140025` | **Kala** — Smart Queue & Client CRM (Admin) + Halaman Antrean Pelanggan | [`kala-crm-admin.html`](./dashboards/kala-crm-admin.html)<br>[`kala-booking-pelanggan.html`](./dashboards/kala-booking-pelanggan.html) |
 | 3 | **Afanda Ahmad Dzaki** | `12010223140031` | **ScoreMyCV** — ATS CV Grader & AI Mock Interview | [`scoremycv.html`](./dashboards/scoremycv.html) |
-| 4 | **Angga Rizky Setiawan** | `12010223140061` | **Serantau Wedding Organizer** — Planner Pernikahan Pekanbaru | [`serantau-wedding.html`](./dashboards/serantau-wedding.html) |
+| 4 | **Angga Rizky Setiawan** | `12010223140061` | **Website Manajemen Wedding Organizer** — Dashboard Planner Pernikahan | [`serantau-wedding.html`](./dashboards/serantau-wedding.html) |
 | 5 | **Muhamad Rasya Ezar R** | `12010223140070` | **LensaNusantara** — Direktori & SaaS Studio OS Fotografer | [`lensanusantara.html`](./dashboards/lensanusantara.html) |
 
 ---
@@ -88,10 +88,10 @@ Repositori ini merupakan dokumentasi sekaligus koleksi implementasi antarmuka (*
 
 ---
 
-### 4. Angga Rizky Setiawan (`12010223140061`) — Serantau Wedding Organizer (Pekanbaru, Riau)
+### 4. Angga Rizky Setiawan (`12010223140061`) — Website Manajemen Wedding Organizer 
 
 **Deskripsi Singkat:**  
-**Serantau Wedding Organizer** adalah platform *wedding planner* dan direktori vendor khusus wilayah **Pekanbaru, Riau** yang memadukan estetika modern dengan nuansa adat Melayu Riau (palet *cream*, *emerald*, *gold*, dan ornamen Selembayung).
+**Website Manajemen Wedding Organizer** adalah platform *wedding planner* dan direktori vendor khusus untuk mencatat setiap agenda internal dan appointment kepada para klien, sehingga tidak terjadi kesalahan human error dan menjadi dashboard terpadu dalam pengelolaan bisnis wedding organizer.
 
 **Fitur Utama:**
 - **Kalender Interaktif & Filter Area Pekanbaru:** Pasangan dapat mengecek status ketersediaan tanggal (*Tersedia*, *Sisa 1 Slot*, *Penuh*) dan memfilter gedung berdasarkan 5 kawasan utama (*Sudirman*, *Panam*, *Marpoyan Damai*, *Rumbai*, *Gobah*).
