@@ -20,7 +20,7 @@ Repositori ini merupakan dokumentasi sekaligus koleksi implementasi antarmuka (*
 | 2 | **Daniswara Gita Pradana** | `12010223140025` | **Kala** — Smart Queue & Client CRM (Admin) + Halaman Antrean Pelanggan | [`kala-crm-admin.html`](./dashboards/kala-crm-admin.html)<br>[`kala-booking-pelanggan.html`](./dashboards/kala-booking-pelanggan.html) |
 | 3 | **Afanda Ahmad Dzaki** | `12010223140031` | **ScoreMyCV** — ATS CV Grader & AI Mock Interview | [`scoremycv.html`](./dashboards/scoremycv.html) |
 | 4 | **Angga Rizky Setiawan** | `12010223140061` | **Website Manajemen Wedding Organizer** — Dashboard Planner Pernikahan | [`serantau-wedding.html`](./dashboards/serantau-wedding.html) |
-| 5 | **Muhamad Rasya Ezar R** | `12010223140070` | **LensaNusantara** — Direktori & SaaS Studio OS Fotografer | [`lensanusantara.html`]([./dashboards/lensanusantara.html](https://sites.google.com/view/lensanusantaradirektoriphotogr/full-page-embed)) |
+| 5 | **Muhamad Rasya Ezar R** | `12010223140070` | **LensaNusantara** — Direktori & SaaS Studio OS Fotografer | [`[lensanusantara.html](https://sites.google.com/view/lensanusantaradirektoriphotogr/full-page-embed)`]([./dashboards/lensanusantara.html](https://sites.google.com/view/lensanusantaradirektoriphotogr/full-page-embed)) |
 
 ---
 
